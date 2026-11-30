@@ -74,6 +74,14 @@ class AppPreference private constructor(context: Context) {
         }
     }
 
+    fun registerChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    fun unregisterChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
+    }
+
     var isOnboardingCompleted: Boolean
         get() = prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false)
         set(value) = prefs.edit { putBoolean(KEY_ONBOARDING_COMPLETED, value) }
@@ -110,7 +118,7 @@ class AppPreference private constructor(context: Context) {
     var isBallBorderEnabled: Boolean
         get() = prefs.getBoolean(
             KEY_BALL_BORDER_ENABLED,
-            prefs.getFloat(KEY_BALL_BORDER_WIDTH, 0f) > 0f || AppDefaults.BALL_BORDER_ENABLED
+            prefs.getFloat(KEY_BALL_BORDER_WIDTH, 0f) > 0f
         )
         set(value) = prefs.edit { putBoolean(KEY_BALL_BORDER_ENABLED, value) }
 
@@ -127,7 +135,7 @@ class AppPreference private constructor(context: Context) {
     var isMenuBorderEnabled: Boolean
         get() = prefs.getBoolean(
             KEY_MENU_BORDER_ENABLED,
-            prefs.getFloat(KEY_MENU_BORDER_WIDTH, 0f) > 0f || AppDefaults.MENU_BORDER_ENABLED
+            prefs.getFloat(KEY_MENU_BORDER_WIDTH, 0f) > 0f
         )
         set(value) = prefs.edit { putBoolean(KEY_MENU_BORDER_ENABLED, value) }
 

@@ -1,0 +1,4 @@
+- Fixed a crash when the screen rotates or display settings change
+- Fixed crashes when the floating ball starts or reconnects
+- Fixed a crash when dragging the ball while it hides
+- Menu is now prepared in advance to reduce freezes
