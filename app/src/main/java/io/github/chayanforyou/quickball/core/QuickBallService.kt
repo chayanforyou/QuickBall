@@ -93,9 +93,9 @@ class QuickBallService : AccessibilityService() {
 
     // Layout Boundaries & Sizing
     private val fabSizePx get() = DensityUtils.dp2px(floatingBallSize)
-    private val edgePaddingPx by lazy { DensityUtils.dp2px(EDGE_PADDING_DP) }
-    private val topBoundary by lazy { DensityUtils.dp2px(100f) }
-    private val bottomBoundary by lazy { DensityUtils.dp2px(100f) }
+    private val edgePaddingPx get() = DensityUtils.dp2px(EDGE_PADDING_DP)
+    private val topBoundary get() = DensityUtils.dp2px(100f)
+    private val bottomBoundary get() = DensityUtils.dp2px(100f)
 
     // Position State (Portrait vs Landscape)
     private data class EdgePosition(
@@ -254,7 +254,7 @@ class QuickBallService : AccessibilityService() {
         if (windowManager == null) return
         updateScreenSize()
         refreshBallVisibility()
-        recalculatePosition()
+        updateBall()
     }
 
     private fun shouldHandlePackage(packageName: String): Boolean {
@@ -830,7 +830,12 @@ class QuickBallService : AccessibilityService() {
     }
 
     private fun updateScreenSize() {
-        windowManager?.let { screenSize = it.getScreenSize() }
+        val (w, h) = windowManager?.getScreenSize() ?: return
+        val shortSide = minOf(w, h)
+        val longSide = maxOf(w, h)
+
+        // Some devices keep reporting the portrait size in landscape.
+        screenSize = if (isLandscape) longSide to shortSide else shortSide to longSide
     }
 
     private fun getEdgeX(screenW: Int = screenSize.first): Int {
@@ -856,7 +861,7 @@ class QuickBallService : AccessibilityService() {
             this,
             screenReceiver,
             filter,
-            ContextCompat.RECEIVER_NOT_EXPORTED
+            ContextCompat.RECEIVER_EXPORTED
         )
     }
 

@@ -26,8 +26,8 @@ class SideKickView @JvmOverloads constructor(
 
     private val prefs by lazy { AppPreference.getInstance(context) }
     private val strokeWidthPx get() = DensityUtils.dp2px(prefs.pillThickness).toFloat()
-    private val pillEdgePaddingPx = DensityUtils.dp2px(0f).toFloat()
-    private val visiblePillWidthPx = DensityUtils.dp2px(10f).toFloat()
+    private val pillEdgePaddingPx get() = DensityUtils.dp2px(0f).toFloat()
+    private val visiblePillWidthPx get() = DensityUtils.dp2px(10f).toFloat()
     private val arcIndentAngle get() = prefs.pillArcAngle
 
     // Sweep angle depends on arcIndentAngle
