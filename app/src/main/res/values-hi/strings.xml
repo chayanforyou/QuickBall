@@ -165,6 +165,16 @@
     <string name="setting_width_title">चौड़ाई</string>
     <string name="setting_style_title">शैली</string>
     <string name="menu_header_title">मेनू</string>
+    <string name="menu_style_title">मेनू की शैली</string>
+    <string name="menu_style_branch">शाखाएँ</string>
+    <string name="menu_style_dial">डायल</string>
+    <string name="menu_style_blob">ब्लॉब</string>
+    <string name="menu_style_pie">पाई</string>
+    <string name="menu_style_dock">डॉक</string>
+    <string name="menu_style_list">सूची</string>
+    <string name="menu_style_cyber">साइबर</string>
+    <string name="menu_style_honeycomb">मधुकोश</string>
+    <string name="menu_style_retro">रेट्रो</string>
     <string name="menu_icon_color_title">आइकॉन का रंग</string>
     <string name="menu_size_title">बटन का आकार</string>
     <string name="menu_icon_size_title">आइकॉन का आकार</string>

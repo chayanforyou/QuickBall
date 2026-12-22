@@ -165,6 +165,16 @@
     <string name="setting_width_title">Width</string>
     <string name="setting_style_title">Style</string>
     <string name="menu_header_title">Menu</string>
+    <string name="menu_style_title">Menu style</string>
+    <string name="menu_style_branch">Branch</string>
+    <string name="menu_style_dial">Dial</string>
+    <string name="menu_style_blob">Blob</string>
+    <string name="menu_style_pie">Pie</string>
+    <string name="menu_style_dock">Dock</string>
+    <string name="menu_style_list">List</string>
+    <string name="menu_style_cyber">Cyber</string>
+    <string name="menu_style_honeycomb">Honeycomb</string>
+    <string name="menu_style_retro">Retro</string>
     <string name="menu_icon_color_title">Icon color</string>
     <string name="menu_size_title">Button size</string>
     <string name="menu_icon_size_title">Icon size</string>

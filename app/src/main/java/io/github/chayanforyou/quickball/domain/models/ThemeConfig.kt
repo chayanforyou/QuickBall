@@ -24,6 +24,7 @@ data class ThemeConfig(
     )
 
     data class Menu(
+        val style: String? = null,
         val color: String? = null,
         val iconColor: String? = null,
         val size: Float? = null,

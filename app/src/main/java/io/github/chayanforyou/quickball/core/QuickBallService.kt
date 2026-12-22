@@ -30,7 +30,7 @@ import io.github.chayanforyou.quickball.domain.AppPreference
 import io.github.chayanforyou.quickball.domain.models.MenuAction
 import io.github.chayanforyou.quickball.domain.handlers.QuickBallActionHandler
 import io.github.chayanforyou.quickball.domain.models.QuickBallMenuItem
-import io.github.chayanforyou.quickball.ui.floating.GestureListener
+import io.github.chayanforyou.quickball.ui.floating.gesture.GestureListener
 import io.github.chayanforyou.quickball.ui.floating.FloatTouchView
 import io.github.chayanforyou.quickball.ui.floating.FloatPanelView
 import io.github.chayanforyou.quickball.ui.floating.SideKickView
@@ -155,7 +155,9 @@ class QuickBallService : AccessibilityService() {
     private val isMenuVisible get() = menuWindow?.visibility == View.VISIBLE
     private val prepareMenuRunnable = Runnable { prepareMenu() }
     private val prefsListener =
-        SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> invalidateMenu() }
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key != AppPreference.KEY_DIAL_POSITION) invalidateMenu()
+        }
 
     // System Services & State
     private val keyguard by lazy { getSystemService<KeyguardManager>() as KeyguardManager }
@@ -437,10 +439,9 @@ class QuickBallService : AccessibilityService() {
             listener = object : QuickBallGestureListener() {
                 override fun onTouchDown() {
                     dragStart = null
-                    if (isStashing) return
+                    if (isStashing || isStashed) return
                     stopInactivityTimer()
                     fabAnimator?.cancel()
-                    isStashed = false
                     dragStart = Point(fabX, fabY)
                 }
 

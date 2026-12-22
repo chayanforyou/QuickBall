@@ -7,8 +7,8 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import io.github.chayanforyou.quickball.domain.models.MenuConnectorStyle
-import io.github.chayanforyou.quickball.ui.floating.ConnectorRenderer
-import io.github.chayanforyou.quickball.ui.floating.FanLayout
+import io.github.chayanforyou.quickball.ui.floating.renderer.ConnectorRenderer
+import io.github.chayanforyou.quickball.ui.floating.layout.FanLayout
 import kotlin.math.hypot
 
 /**

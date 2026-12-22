@@ -50,6 +50,7 @@ import io.github.chayanforyou.quickball.R
 import io.github.chayanforyou.quickball.core.QuickBallService
 import io.github.chayanforyou.quickball.domain.AppDefaults
 import io.github.chayanforyou.quickball.domain.models.MenuConnectorStyle
+import io.github.chayanforyou.quickball.domain.models.MenuStyle
 import io.github.chayanforyou.quickball.domain.models.QuickBallTheme
 import io.github.chayanforyou.quickball.ui.components.AppSwitch
 import io.github.chayanforyou.quickball.ui.components.rememberDocumentOpener
@@ -59,6 +60,8 @@ import io.github.chayanforyou.quickball.ui.screens.settings.components.ColorPick
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ColorSettingRow
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ConnectorStyleBottomSheet
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ConnectorStyleRow
+import io.github.chayanforyou.quickball.ui.screens.settings.components.MenuStyleBottomSheet
+import io.github.chayanforyou.quickball.ui.screens.settings.components.MenuStyleRow
 import io.github.chayanforyou.quickball.ui.screens.settings.components.SliderSettingItem
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ThemeBottomSheet
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ThemePreviewColors
@@ -130,6 +133,7 @@ fun AdvancedSettingsScreen(
     var showBallBorderColorDialog by remember { mutableStateOf(false) }
     var showMenuBorderColorDialog by remember { mutableStateOf(false) }
     var showMenuConnectorColorDialog by remember { mutableStateOf(false) }
+    var showMenuStyleSheet by remember { mutableStateOf(false) }
     var showConnectorStyleSheet by remember { mutableStateOf(false) }
     var showThemeSheet by remember { mutableStateOf(false) }
     var showPillColorDialog by remember { mutableStateOf(false) }
@@ -243,51 +247,71 @@ fun AdvancedSettingsScreen(
                 )
             }
 
-            // Connector Settings Header & Card
-            Text(
-                text = stringResource(R.string.connector_section_title),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, top = 12.dp)
-            )
-
+            // Menu Style Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = AppCardDefaults.cardColors()
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                MenuStyleRow(
+                    title = stringResource(R.string.menu_style_title),
+                    selectedStyleName = uiState.menuStyle,
+                    onReset = {
+                        viewModel.resetMenuStyle()
+                        context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
+                    },
+                    onClick = { showMenuStyleSheet = true },
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+
+            // Connector Settings Header & Card, only for menu styles that draw them
+            if (MenuStyle.entries.find { it.name == uiState.menuStyle }?.hasConnectors != false) {
+                Text(
+                    text = stringResource(R.string.connector_section_title),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, top = 12.dp)
+                )
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = AppCardDefaults.cardColors()
                 ) {
-                    // Menu Connector Style Setting Option
-                    ConnectorStyleRow(
-                        title = stringResource(R.string.setting_style_title),
-                        selectedStyleName = menuConnectorStyle,
-                        onReset = { viewModel.resetMenuConnectorStyle() },
-                        onClick = { showConnectorStyleSheet = true }
-                    )
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        // Menu Connector Style Setting Option
+                        ConnectorStyleRow(
+                            title = stringResource(R.string.setting_style_title),
+                            selectedStyleName = menuConnectorStyle,
+                            onReset = { viewModel.resetMenuConnectorStyle() },
+                            onClick = { showConnectorStyleSheet = true }
+                        )
 
-                    // Menu Connector Color Setting Option
-                    ColorSettingRow(
-                        title = stringResource(R.string.setting_color_title),
-                        color = menuConnectorColor,
-                        onReset = { viewModel.resetMenuConnectorColor() },
-                        onClick = { showMenuConnectorColorDialog = true }
-                    )
+                        // Menu Connector Color Setting Option
+                        ColorSettingRow(
+                            title = stringResource(R.string.setting_color_title),
+                            color = menuConnectorColor,
+                            onReset = { viewModel.resetMenuConnectorColor() },
+                            onClick = { showMenuConnectorColorDialog = true }
+                        )
 
-                    // Menu Connector Width Setting Option
-                    SliderSettingItem(
-                        title = stringResource(R.string.setting_width_title),
-                        value = menuConnectorWidth,
-                        valueRange = AppDefaults.MENU_CONNECTOR_WIDTH_MIN..AppDefaults.MENU_CONNECTOR_WIDTH_MAX,
-                        steps = 19,
-                        decimals = 1,
-                        enabled = menuConnectorStyle != MenuConnectorStyle.NONE.name,
-                        onValueChange = { viewModel.setMenuConnectorWidth(it) },
-                        onReset = { viewModel.resetMenuConnectorWidth() }
-                    )
+                        // Menu Connector Width Setting Option
+                        SliderSettingItem(
+                            title = stringResource(R.string.setting_width_title),
+                            value = menuConnectorWidth,
+                            valueRange = AppDefaults.MENU_CONNECTOR_WIDTH_MIN..AppDefaults.MENU_CONNECTOR_WIDTH_MAX,
+                            steps = 19,
+                            decimals = 1,
+                            enabled = menuConnectorStyle != MenuConnectorStyle.NONE.name,
+                            onValueChange = { viewModel.setMenuConnectorWidth(it) },
+                            onReset = { viewModel.resetMenuConnectorWidth() }
+                        )
+                    }
                 }
             }
 
@@ -696,6 +720,18 @@ fun AdvancedSettingsScreen(
                 context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
             },
             onDismissRequest = { showThemeSheet = false }
+        )
+    }
+
+    if (showMenuStyleSheet) {
+        MenuStyleBottomSheet(
+            title = stringResource(R.string.menu_style_title),
+            selectedStyleName = uiState.menuStyle,
+            onStyleSelected = {
+                viewModel.setMenuStyle(it.name)
+                context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
+            },
+            onDismissRequest = { showMenuStyleSheet = false }
         )
     }
 

@@ -165,6 +165,16 @@
     <string name="setting_width_title">Spessore</string>
     <string name="setting_style_title">Stile</string>
     <string name="menu_header_title">Menu</string>
+    <string name="menu_style_title">Stile del menu</string>
+    <string name="menu_style_branch">Rami</string>
+    <string name="menu_style_dial">Disco</string>
+    <string name="menu_style_blob">Fluido</string>
+    <string name="menu_style_pie">Torta</string>
+    <string name="menu_style_dock">Dock</string>
+    <string name="menu_style_list">Elenco</string>
+    <string name="menu_style_cyber">Cyber</string>
+    <string name="menu_style_honeycomb">Alveare</string>
+    <string name="menu_style_retro">Retrò</string>
     <string name="menu_icon_color_title">Colore icona</string>
     <string name="menu_size_title">Dimensione pulsanti</string>
     <string name="menu_icon_size_title">Dimensione icona</string>

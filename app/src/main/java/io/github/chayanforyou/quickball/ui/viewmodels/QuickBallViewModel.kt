@@ -9,6 +9,7 @@ import io.github.chayanforyou.quickball.domain.models.BackupConfig
 import io.github.chayanforyou.quickball.domain.models.HapticIntensity
 import io.github.chayanforyou.quickball.domain.models.MenuAction
 import io.github.chayanforyou.quickball.domain.models.MenuConnectorStyle
+import io.github.chayanforyou.quickball.domain.models.MenuStyle
 import io.github.chayanforyou.quickball.domain.models.QuickBallMenuItem
 import io.github.chayanforyou.quickball.domain.models.QuickBallTheme
 import io.github.chayanforyou.quickball.domain.models.ThemeConfig
@@ -30,6 +31,7 @@ data class QuickBallUiState(
     val ballSize: Float = AppDefaults.BALL_SIZE,
     val ballColor: Int = AppDefaults.BALL_COLOR,
     val ballIconColor: Int = AppDefaults.BALL_ICON_COLOR,
+    val menuStyle: String = AppDefaults.MENU_STYLE,
     val menuColor: Int = AppDefaults.MENU_COLOR,
     val menuIconColor: Int = AppDefaults.MENU_ICON_COLOR,
     val isBallBorderEnabled: Boolean = AppDefaults.BALL_BORDER_ENABLED,
@@ -79,6 +81,7 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
             ballSize = prefs.ballSize,
             ballColor = prefs.ballColor,
             ballIconColor = prefs.ballIconColor,
+            menuStyle = prefs.menuStyle,
             menuColor = prefs.menuColor,
             menuIconColor = prefs.menuIconColor,
             isBallBorderEnabled = prefs.isBallBorderEnabled,
@@ -259,6 +262,7 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
                 )
             ),
             menu = ThemeConfig.Menu(
+                style = state.menuStyle,
                 color = state.menuColor.toHex(),
                 iconColor = state.menuIconColor.toHex(),
                 size = state.menuSize,
@@ -306,6 +310,9 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
         }
 
         config.menu?.let { menu ->
+            menu.style
+                ?.takeIf { style -> MenuStyle.entries.any { it.name == style } }
+                ?.let { setMenuStyle(it) }
             parseColor(menu.color)?.let { setMenuColor(it) }
             parseColor(menu.iconColor)?.let { setMenuIconColor(it) }
             menu.size.fitIn(AppDefaults.MENU_SIZE_MIN, AppDefaults.MENU_SIZE_MAX)?.let { setMenuSize(it) }
@@ -439,6 +446,11 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
 
         updateMenuItems((available + fillers).take(AppDefaults.MENU_ITEMS_MAX))
         return items.size - available.size
+    }
+
+    fun setMenuStyle(style: String) {
+        prefs.menuStyle = style
+        _uiState.update { it.copy(menuStyle = style) }
     }
 
     fun setMenuConnectorStyle(style: String) {
@@ -586,6 +598,10 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun resetMenuConnectorColor() {
         setMenuConnectorColor(AppDefaults.MENU_CONNECTOR_COLOR)
+    }
+
+    fun resetMenuStyle() {
+        setMenuStyle(AppDefaults.MENU_STYLE)
     }
 
     fun resetMenuConnectorStyle() {

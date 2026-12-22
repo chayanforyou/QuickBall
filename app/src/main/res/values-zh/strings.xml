@@ -165,6 +165,16 @@
     <string name="setting_width_title">宽度</string>
     <string name="setting_style_title">样式</string>
     <string name="menu_header_title">菜单</string>
+    <string name="menu_style_title">菜单样式</string>
+    <string name="menu_style_branch">分支</string>
+    <string name="menu_style_dial">拨盘</string>
+    <string name="menu_style_blob">流体</string>
+    <string name="menu_style_pie">扇形</string>
+    <string name="menu_style_dock">停靠栏</string>
+    <string name="menu_style_list">列表</string>
+    <string name="menu_style_cyber">赛博</string>
+    <string name="menu_style_honeycomb">蜂巢</string>
+    <string name="menu_style_retro">复古</string>
     <string name="menu_icon_color_title">图标颜色</string>
     <string name="menu_size_title">按钮大小</string>
     <string name="menu_icon_size_title">图标大小</string>
