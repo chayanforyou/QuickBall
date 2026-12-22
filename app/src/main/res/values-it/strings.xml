@@ -51,13 +51,28 @@
 
     <!-- Advanced Settings -->
     <string name="advanced_settings_title">Impostazioni avanzate</string>
-    <string name="import_export_settings">Importa o esporta impostazioni</string>
-    <string name="import_settings">Importa impostazioni</string>
-    <string name="export_settings">Esporta impostazioni</string>
-    <string name="settings_imported">Impostazioni importate.</string>
-    <string name="settings_exported">Impostazioni esportate.</string>
-    <string name="settings_import_failed">Impossibile importare. Scegli un file tema di Quick Ball.</string>
-    <string name="settings_export_failed">Impossibile esportare le impostazioni.</string>
+    <string name="import_export_theme">Importa o esporta tema</string>
+    <string name="import_theme">Importa tema</string>
+    <string name="export_theme">Esporta tema</string>
+    <string name="theme_imported">Tema importato.</string>
+    <string name="theme_exported">Tema esportato.</string>
+    <string name="theme_import_failed">Impossibile importare. Scegli un file tema di Quick Ball.</string>
+    <string name="theme_export_failed">Impossibile esportare il tema.</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_section_title">Backup e ripristino</string>
+    <string name="backup_title">Esegui backup impostazioni</string>
+    <string name="backup_description">Salva tutte le impostazioni in un file.</string>
+    <string name="backup_saved">Backup salvato.</string>
+    <string name="backup_failed">Impossibile salvare il backup.</string>
+    <string name="restore_title">Ripristina impostazioni</string>
+    <string name="restore_description">Sostituisci tutte le impostazioni con un file di backup.</string>
+    <string name="restore_confirm_title">Ripristinare le impostazioni?</string>
+    <string name="restore_confirm_message">Le impostazioni, le scorciatoie e il tema attuali verranno sostituiti.</string>
+    <string name="restore_confirm">Ripristina</string>
+    <string name="backup_restored">Impostazioni ripristinate.</string>
+    <string name="backup_restored_skipped">Impostazioni ripristinate. Scorciatoie ignorate perché l\'app non è installata: %1$d</string>
+    <string name="restore_failed">Impossibile ripristinare. Scegli un file di backup di Quick Ball valido.</string>
 
     <!-- Lock Ball Position -->
     <string name="lock_ball_position_title">Blocca posizione della sfera</string>

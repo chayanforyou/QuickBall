@@ -53,6 +53,7 @@ class QuickBallService : AccessibilityService() {
         const val ACTION_UNSTASH = "io.github.chayanforyou.quickball.action.UNSTASH"
         const val ACTION_UPDATE_BALL = "io.github.chayanforyou.quickball.action.UPDATE_BALL"
         const val ACTION_UPDATE_PILL = "io.github.chayanforyou.quickball.action.UPDATE_PILL"
+        const val ACTION_RELOAD = "io.github.chayanforyou.quickball.action.RELOAD"
 
         private const val APP_PACKAGE_PREFIX = "io.github.chayanforyou.quickball"
         private val EXCLUDED_APPS = setOf(
@@ -192,6 +193,7 @@ class QuickBallService : AccessibilityService() {
             ACTION_UNSTASH -> unstashFab()
             ACTION_UPDATE_BALL -> updateBall()
             ACTION_UPDATE_PILL -> updatePill()
+            ACTION_RELOAD -> reload()
         }
         return START_STICKY
     }
@@ -213,7 +215,7 @@ class QuickBallService : AccessibilityService() {
 
     /* -------------------- Initialization -------------------- */
 
-    private fun initFloatingBall() {
+    private fun loadPositions() {
         portraitPosition = EdgePosition(
             isOnRight = prefs.portraitIsOnRight,
             yFraction = prefs.portraitYFraction
@@ -222,6 +224,10 @@ class QuickBallService : AccessibilityService() {
             isOnRight = prefs.landscapeIsOnRight,
             yFraction = prefs.landscapeYFraction
         )
+    }
+
+    private fun initFloatingBall() {
+        loadPositions()
 
         actionHandler = QuickBallActionHandler(this) {
             startCollapsingMenu()
@@ -323,6 +329,15 @@ class QuickBallService : AccessibilityService() {
         removePill()
         removeFabWindow()
         destroyMenuWindow()
+    }
+
+    /**
+     * Rebuild the ball from stored preferences after all of them were replaced.
+     */
+    private fun reload() {
+        hideBall()
+        loadPositions()
+        refreshBallVisibility()
     }
 
     private fun updateBall() {

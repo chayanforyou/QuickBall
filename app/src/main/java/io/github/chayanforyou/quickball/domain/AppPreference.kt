@@ -318,7 +318,7 @@ class AppPreference private constructor(context: Context) {
         }
     }
 
-    private fun getDefaultSelectedItems(): List<QuickBallMenuItem> {
+    fun getDefaultSelectedItems(): List<QuickBallMenuItem> {
         val defaultActions = listOf(
             MenuAction.VOLUME_UP,
             MenuAction.VOLUME_DOWN,

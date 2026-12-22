@@ -51,13 +51,28 @@
 
     <!-- Advanced Settings -->
     <string name="advanced_settings_title">高级设置</string>
-    <string name="import_export_settings">导入或导出设置</string>
-    <string name="import_settings">导入设置</string>
-    <string name="export_settings">导出设置</string>
-    <string name="settings_imported">设置已导入。</string>
-    <string name="settings_exported">设置已导出。</string>
-    <string name="settings_import_failed">无法导入。请选择 Quick Ball 主题文件。</string>
-    <string name="settings_export_failed">无法导出设置。</string>
+    <string name="import_export_theme">导入或导出主题</string>
+    <string name="import_theme">导入主题</string>
+    <string name="export_theme">导出主题</string>
+    <string name="theme_imported">主题已导入。</string>
+    <string name="theme_exported">主题已导出。</string>
+    <string name="theme_import_failed">无法导入。请选择 Quick Ball 主题文件。</string>
+    <string name="theme_export_failed">无法导出主题。</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_section_title">备份与恢复</string>
+    <string name="backup_title">备份设置</string>
+    <string name="backup_description">将所有设置保存到文件。</string>
+    <string name="backup_saved">备份已保存。</string>
+    <string name="backup_failed">无法保存备份。</string>
+    <string name="restore_title">恢复设置</string>
+    <string name="restore_description">使用备份文件替换所有设置。</string>
+    <string name="restore_confirm_title">恢复设置？</string>
+    <string name="restore_confirm_message">这将替换您当前的设置、快捷方式和主题。</string>
+    <string name="restore_confirm">恢复</string>
+    <string name="backup_restored">设置已恢复。</string>
+    <string name="backup_restored_skipped">设置已恢复。因应用未安装而跳过的快捷方式：%1$d</string>
+    <string name="restore_failed">无法恢复。请选择有效的 Quick Ball 备份文件。</string>
 
     <!-- Lock Ball Position -->
     <string name="lock_ball_position_title">锁定悬浮球位置</string>

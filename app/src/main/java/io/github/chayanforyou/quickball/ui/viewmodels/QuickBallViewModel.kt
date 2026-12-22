@@ -5,8 +5,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.chayanforyou.quickball.domain.AppDefaults
 import io.github.chayanforyou.quickball.domain.AppPreference
-import io.github.chayanforyou.quickball.domain.models.QuickBallMenuItem
+import io.github.chayanforyou.quickball.domain.models.BackupConfig
+import io.github.chayanforyou.quickball.domain.models.HapticIntensity
+import io.github.chayanforyou.quickball.domain.models.MenuAction
 import io.github.chayanforyou.quickball.domain.models.MenuConnectorStyle
+import io.github.chayanforyou.quickball.domain.models.QuickBallMenuItem
 import io.github.chayanforyou.quickball.domain.models.QuickBallTheme
 import io.github.chayanforyou.quickball.domain.models.ThemeConfig
 import io.github.chayanforyou.quickball.domain.models.ThemeConfig.Companion.parseColor
@@ -240,7 +243,9 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
         setToastFgColor(theme.toastFgColor)
     }
 
-    fun exportThemeConfig(): String {
+    fun exportThemeConfig(): String = currentThemeConfig().toJson()
+
+    private fun currentThemeConfig(): ThemeConfig {
         val state = _uiState.value
         return ThemeConfig(
             ball = ThemeConfig.Ball(
@@ -280,12 +285,15 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
                 backgroundColor = state.toastBgColor.toHex(),
                 textColor = state.toastFgColor.toHex()
             )
-        ).toJson()
+        )
     }
 
     fun importThemeConfig(json: String): Boolean {
-        val config = ThemeConfig.fromJson(json) ?: return false
+        applyThemeConfig(ThemeConfig.fromJson(json) ?: return false)
+        return true
+    }
 
+    private fun applyThemeConfig(config: ThemeConfig) {
         config.ball?.let { ball ->
             parseColor(ball.color)?.let { setBallColor(it) }
             parseColor(ball.iconColor)?.let { setBallIconColor(it) }
@@ -330,7 +338,107 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
             parseColor(toast.backgroundColor)?.let { setToastBgColor(it) }
             parseColor(toast.textColor)?.let { setToastFgColor(it) }
         }
-        return true
+    }
+
+    fun createBackup(language: String): String {
+        val state = _uiState.value
+        return BackupConfig(
+            format = BackupConfig.FORMAT,
+            version = BackupConfig.VERSION,
+            language = language,
+            theme = currentThemeConfig(),
+            shortcuts = prefs.selectedMenuItems.map {
+                BackupConfig.Shortcut(it.action.name, it.packageName, it.appTitle)
+            },
+            gestures = BackupConfig.Gestures(
+                enabled = state.isGestureEnabled,
+                singleTap = state.singleTapAction,
+                doubleTap = state.doubleTapAction,
+                tripleTap = state.tripleTapAction,
+                longPress = state.longPressAction,
+                swipeUp = state.swipeUpAction,
+                swipeDown = state.swipeDownAction
+            ),
+            haptics = BackupConfig.Haptics(
+                enabled = state.isHapticFeedbackEnabled,
+                intensity = state.hapticIntensity
+            ),
+            behavior = BackupConfig.Behavior(
+                stickToEdge = state.stickToEdge,
+                lockBallPosition = state.lockBallPosition,
+                showOnLockScreen = state.showOnLockScreen,
+                hideOnLandscape = state.hideOnLandscape,
+                autoHideApps = state.autoHideApps.sorted()
+            ),
+            position = BackupConfig.Position(
+                portrait = BackupConfig.Edge(prefs.portraitIsOnRight, prefs.portraitYFraction),
+                landscape = BackupConfig.Edge(prefs.landscapeIsOnRight, prefs.landscapeYFraction)
+            )
+        ).toJson()
+    }
+
+    /**
+     * Replaces the current settings with those in [config].
+     *
+     * @return How many app shortcuts were skipped because the app is not installed
+     */
+    fun restoreBackup(config: BackupConfig): Int {
+        config.theme?.let { applyThemeConfig(it) }
+
+        config.gestures?.let { gestures ->
+            gestures.enabled?.let { setGestureEnabled(it) }
+            gestures.singleTap.validGestureAction()?.let { setSingleTapAction(it) }
+            gestures.doubleTap.validGestureAction()?.let { setDoubleTapAction(it) }
+            gestures.tripleTap.validGestureAction()?.let { setTripleTapAction(it) }
+            gestures.longPress.validGestureAction()?.let { setLongPressAction(it) }
+            gestures.swipeUp.validGestureAction()?.let { setSwipeUpAction(it) }
+            gestures.swipeDown.validGestureAction()?.let { setSwipeDownAction(it) }
+        }
+
+        config.haptics?.let { haptics ->
+            haptics.enabled?.let { setHapticFeedbackEnabled(it) }
+            haptics.intensity
+                ?.takeIf { intensity -> HapticIntensity.entries.any { it.name == intensity } }
+                ?.let { setHapticIntensity(it) }
+        }
+
+        config.behavior?.let { behavior ->
+            behavior.stickToEdge?.let { setStickToEdge(it) }
+            behavior.lockBallPosition?.let { setLockBallPosition(it) }
+            behavior.showOnLockScreen?.let { setShowOnLockScreen(it) }
+            behavior.hideOnLandscape?.let { setHideOnLandscape(it) }
+            behavior.autoHideApps?.let { setAutoHideApps(it.filterNotNull().toSet()) }
+        }
+
+        config.position?.let { position ->
+            position.portrait?.let { edge ->
+                prefs.savePortraitPosition(
+                    isOnRight = edge.onRight ?: prefs.portraitIsOnRight,
+                    yFraction = edge.yFraction.fitIn(0f, 1f) ?: prefs.portraitYFraction
+                )
+            }
+            position.landscape?.let { edge ->
+                prefs.saveLandscapePosition(
+                    isOnRight = edge.onRight ?: prefs.landscapeIsOnRight,
+                    yFraction = edge.yFraction.fitIn(0f, 1f) ?: prefs.landscapeYFraction
+                )
+            }
+        }
+
+        return config.menuItems()?.let { restoreMenuItems(it) } ?: 0
+    }
+
+    private fun restoreMenuItems(items: List<QuickBallMenuItem>): Int {
+        val packageManager = getApplication<Application>().packageManager
+        val available = items.filter {
+            it.packageName == null || packageManager.getLaunchIntentForPackage(it.packageName) != null
+        }
+        // The menu needs a minimum number of items, so fill the gaps with default ones
+        val fillers = (prefs.getDefaultSelectedItems() - available.toSet())
+            .take((AppDefaults.MENU_ITEMS_MIN - available.size).coerceAtLeast(0))
+
+        updateMenuItems((available + fillers).take(AppDefaults.MENU_ITEMS_MAX))
+        return items.size - available.size
     }
 
     fun setMenuConnectorStyle(style: String) {
@@ -575,6 +683,10 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
         }
         setAutoHideApps(currentSet)
     }
+}
+
+private fun String?.validGestureAction(): String? {
+    return MenuAction.fromName(this)?.takeIf { it != MenuAction.LAUNCH_APP }?.name
 }
 
 private fun Float?.fitIn(min: Float, max: Float): Float? {

@@ -2,11 +2,7 @@ package io.github.chayanforyou.quickball.ui.screens.settings
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.provider.OpenableColumns
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,7 +37,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +52,9 @@ import io.github.chayanforyou.quickball.domain.AppDefaults
 import io.github.chayanforyou.quickball.domain.models.MenuConnectorStyle
 import io.github.chayanforyou.quickball.domain.models.QuickBallTheme
 import io.github.chayanforyou.quickball.ui.components.AppSwitch
+import io.github.chayanforyou.quickball.ui.components.rememberDocumentOpener
+import io.github.chayanforyou.quickball.ui.components.rememberDocumentSaver
+import io.github.chayanforyou.quickball.ui.screens.settings.components.BackupRestoreCard
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ColorPickerDialog
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ColorSettingRow
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ConnectorStyleBottomSheet
@@ -67,9 +65,6 @@ import io.github.chayanforyou.quickball.ui.screens.settings.components.ThemePrev
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ThemeRow
 import io.github.chayanforyou.quickball.ui.theme.AppCardDefaults
 import io.github.chayanforyou.quickball.ui.viewmodels.QuickBallViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -142,45 +137,22 @@ fun AdvancedSettingsScreen(
     var showToastFgColorDialog by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
 
-    val scope = rememberCoroutineScope()
-
-    val exportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/octet-stream")
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        val json = viewModel.exportThemeConfig()
-        scope.launch {
-            val saved = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use {
-                        it.write(json.toByteArray())
-                    } ?: error("No output stream")
-                }.isSuccess
-            }
-            val message = if (saved) R.string.settings_exported else R.string.settings_export_failed
+    val exportTheme = rememberDocumentSaver(
+        content = { viewModel.exportThemeConfig() },
+        onResult = { saved ->
+            val message = if (saved) R.string.theme_exported else R.string.theme_export_failed
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
-    }
+    )
 
-    val importLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val json = withContext(Dispatchers.IO) {
-                runCatching {
-                    if (!context.fileName(uri).endsWith(".qbtheme", ignoreCase = true)) return@runCatching null
-                    context.contentResolver.openInputStream(uri)?.use { it.reader().readText() }
-                }.getOrNull()
-            }
-            val imported = json != null && viewModel.importThemeConfig(json)
-            if (imported) {
-                context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-                context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
-            }
-            val message = if (imported) R.string.settings_imported else R.string.settings_import_failed
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    val importTheme = rememberDocumentOpener(".qbtheme") { json ->
+        val imported = json != null && viewModel.importThemeConfig(json)
+        if (imported) {
+            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
+            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
         }
+        val message = if (imported) R.string.theme_imported else R.string.theme_import_failed
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
     Scaffold(
@@ -206,13 +178,13 @@ fun AdvancedSettingsScreen(
                     Box {
                         TooltipBox(
                             positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-                            tooltip = { PlainTooltip { Text(stringResource(R.string.import_export_settings)) } },
+                            tooltip = { PlainTooltip { Text(stringResource(R.string.import_export_theme)) } },
                             state = rememberTooltipState()
                         ) {
                             IconButton(onClick = { showOverflowMenu = true }) {
                                 Icon(
                                     imageVector = Icons.Default.MoreVert,
-                                    contentDescription = stringResource(R.string.import_export_settings)
+                                    contentDescription = stringResource(R.string.import_export_theme)
                                 )
                             }
                         }
@@ -221,19 +193,19 @@ fun AdvancedSettingsScreen(
                             onDismissRequest = { showOverflowMenu = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.import_settings)) },
+                                text = { Text(stringResource(R.string.import_theme)) },
                                 leadingIcon = { Icon(Icons.Outlined.FileDownload, contentDescription = null) },
                                 onClick = {
                                     showOverflowMenu = false
-                                    importLauncher.launch(arrayOf("*/*"))
+                                    importTheme()
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.export_settings)) },
+                                text = { Text(stringResource(R.string.export_theme)) },
                                 leadingIcon = { Icon(Icons.Outlined.FileUpload, contentDescription = null) },
                                 onClick = {
                                     showOverflowMenu = false
-                                    exportLauncher.launch("quickball.qbtheme")
+                                    exportTheme("quickball.qbtheme")
                                 }
                             )
                         }
@@ -627,6 +599,20 @@ fun AdvancedSettingsScreen(
                     )
                 }
             }
+
+            // Backup & Restore Header & Card
+            Text(
+                text = stringResource(R.string.backup_section_title),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, top = 12.dp)
+            )
+
+            BackupRestoreCard(
+                viewModel = viewModel,
+                onRestored = { context.controlQuickBallService(QuickBallService.ACTION_RELOAD) }
+            )
         }
     }
 
@@ -788,12 +774,6 @@ private fun SettingsSubHeader(
             trailing?.invoke()
         }
     }
-}
-
-private fun Context.fileName(uri: Uri): String {
-    return contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-        if (it.moveToFirst()) it.getString(0) else null
-    }.orEmpty()
 }
 
 private fun Context.controlQuickBallService(action: String) {
