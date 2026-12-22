@@ -10,8 +10,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.graphics.Point
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -22,18 +24,20 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
+import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import io.github.chayanforyou.quickball.domain.AppPreference
 import io.github.chayanforyou.quickball.domain.models.MenuAction
 import io.github.chayanforyou.quickball.domain.handlers.QuickBallActionHandler
 import io.github.chayanforyou.quickball.domain.models.QuickBallMenuItem
-import io.github.chayanforyou.quickball.ui.floating.GestureListener
+import io.github.chayanforyou.quickball.ui.floating.gesture.GestureListener
 import io.github.chayanforyou.quickball.ui.floating.FloatTouchView
 import io.github.chayanforyou.quickball.ui.floating.FloatPanelView
 import io.github.chayanforyou.quickball.ui.floating.SideKickView
 import io.github.chayanforyou.quickball.utils.DensityUtils
 import io.github.chayanforyou.quickball.utils.getScreenSize
 import io.github.chayanforyou.quickball.utils.performHapticFeedback
+import io.github.chayanforyou.quickball.utils.safeCoerceIn
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -49,6 +53,7 @@ class QuickBallService : AccessibilityService() {
         const val ACTION_UNSTASH = "io.github.chayanforyou.quickball.action.UNSTASH"
         const val ACTION_UPDATE_BALL = "io.github.chayanforyou.quickball.action.UPDATE_BALL"
         const val ACTION_UPDATE_PILL = "io.github.chayanforyou.quickball.action.UPDATE_PILL"
+        const val ACTION_RELOAD = "io.github.chayanforyou.quickball.action.RELOAD"
 
         private const val APP_PACKAGE_PREFIX = "io.github.chayanforyou.quickball"
         private val EXCLUDED_APPS = setOf(
@@ -64,6 +69,7 @@ class QuickBallService : AccessibilityService() {
 
         const val EDGE_PADDING_DP = 6f
         const val STASH_DELAY_MS = 2500L
+        private const val MENU_PREPARE_DELAY_MS = 500L
         private const val STASH_ALPHA = 0.4f
 
         private val KEEP_MENU_OPEN_ACTIONS = setOf(
@@ -88,9 +94,9 @@ class QuickBallService : AccessibilityService() {
 
     // Layout Boundaries & Sizing
     private val fabSizePx get() = DensityUtils.dp2px(floatingBallSize)
-    private val edgePaddingPx by lazy { DensityUtils.dp2px(EDGE_PADDING_DP) }
-    private val topBoundary by lazy { DensityUtils.dp2px(100f) }
-    private val bottomBoundary by lazy { DensityUtils.dp2px(100f) }
+    private val edgePaddingPx get() = DensityUtils.dp2px(EDGE_PADDING_DP)
+    private val topBoundary get() = DensityUtils.dp2px(100f)
+    private val bottomBoundary get() = DensityUtils.dp2px(100f)
 
     // Position State (Portrait vs Landscape)
     private data class EdgePosition(
@@ -144,6 +150,15 @@ class QuickBallService : AccessibilityService() {
     private val stashRunnable = Runnable { onInactivityTimeout() }
     private var lastForegroundPackage = ""
 
+    // Prepared Menu State
+    private var isMenuStale = false
+    private val isMenuVisible get() = menuWindow?.visibility == View.VISIBLE
+    private val prepareMenuRunnable = Runnable { prepareMenu() }
+    private val prefsListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key != AppPreference.KEY_DIAL_POSITION) invalidateMenu()
+        }
+
     // System Services & State
     private val keyguard by lazy { getSystemService<KeyguardManager>() as KeyguardManager }
     private val isLocked get() = keyguard.isKeyguardLocked
@@ -164,6 +179,12 @@ class QuickBallService : AccessibilityService() {
         updateScreenSize()
         initFloatingBall()
         registerScreenReceiver()
+        prefs.registerChangeListener(prefsListener)
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        disconnect()
+        return super.onUnbind(intent)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -174,25 +195,29 @@ class QuickBallService : AccessibilityService() {
             ACTION_UNSTASH -> unstashFab()
             ACTION_UPDATE_BALL -> updateBall()
             ACTION_UPDATE_PILL -> updatePill()
+            ACTION_RELOAD -> reload()
         }
         return START_STICKY
     }
 
     override fun onDestroy() {
-        fabAnimator?.cancel()
-        stopInactivityTimer()
-        removePill()
-        removeFabWindow()
-        destroyMenuWindow()
+        disconnect()
+        super.onDestroy()
+    }
+
+    private fun disconnect() {
+        hideBall()
+        prefs.unregisterChangeListener(prefsListener)
         unregisterReceiverSafe(screenReceiver)
         stashHandler.removeCallbacksAndMessages(null)
         actionHandler?.cleanup()
-        super.onDestroy()
+        actionHandler = null
+        windowManager = null
     }
 
     /* -------------------- Initialization -------------------- */
 
-    private fun initFloatingBall() {
+    private fun loadPositions() {
         portraitPosition = EdgePosition(
             isOnRight = prefs.portraitIsOnRight,
             yFraction = prefs.portraitYFraction
@@ -201,6 +226,10 @@ class QuickBallService : AccessibilityService() {
             isOnRight = prefs.landscapeIsOnRight,
             yFraction = prefs.landscapeYFraction
         )
+    }
+
+    private fun initFloatingBall() {
+        loadPositions()
 
         actionHandler = QuickBallActionHandler(this) {
             startCollapsingMenu()
@@ -230,9 +259,10 @@ class QuickBallService : AccessibilityService() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        if (windowManager == null) return
         updateScreenSize()
         refreshBallVisibility()
-        recalculatePosition()
+        updateBall()
     }
 
     private fun shouldHandlePackage(packageName: String): Boolean {
@@ -294,10 +324,22 @@ class QuickBallService : AccessibilityService() {
     }
 
     private fun hideBall() {
+        fabAnimator?.cancel()
+        isStashing = false
+        isDragging = false
         stopInactivityTimer()
         removePill()
         removeFabWindow()
         destroyMenuWindow()
+    }
+
+    /**
+     * Rebuild the ball from stored preferences after all of them were replaced.
+     */
+    private fun reload() {
+        hideBall()
+        loadPositions()
+        refreshBallVisibility()
     }
 
     private fun updateBall() {
@@ -376,18 +418,14 @@ class QuickBallService : AccessibilityService() {
 
     @SuppressLint("ClickableViewAccessibility")
     private fun createFabWindow() {
-        if (fabView != null) return
-        val wm = windowManager ?: return
+        if (fabView != null || windowManager == null) return
 
         fabX = getEdgeX()
         fabY = getEdgeY()
 
-        var initialWindowX = 0
-        var initialWindowY = 0
-        var screenW = 0
-        var screenH = 0
+        var dragStart: Point? = null
 
-        fabParams = createSystemWindowParams(
+        val params = createSystemWindowParams(
             width = fabSizePx,
             height = fabSizePx,
         ).apply {
@@ -395,21 +433,16 @@ class QuickBallService : AccessibilityService() {
             y = fabY
         }
 
-        fabView = FloatTouchView(this).apply {
+        val view = FloatTouchView(this).apply {
             setExpanded(isExpanded, animate = false)
 
             listener = object : QuickBallGestureListener() {
                 override fun onTouchDown() {
-                    if (isStashing) return
+                    dragStart = null
+                    if (isStashing || isStashed) return
                     stopInactivityTimer()
                     fabAnimator?.cancel()
-                    isStashed = false
-                    initialWindowX = fabX
-                    initialWindowY = fabY
-
-                    val (sw, sh) = screenSize
-                    screenW = sw
-                    screenH = sh
+                    dragStart = Point(fabX, fabY)
                 }
 
                 override fun onTouchCancel() {
@@ -418,23 +451,20 @@ class QuickBallService : AccessibilityService() {
                 }
 
                 override fun onDragMove(dx: Float, dy: Float) {
+                    val start = dragStart ?: return
                     if (isStashing) return
                     isDragging = true
                     stopInactivityTimer()
                     alpha = 1.0f
 
-                    fabX = (initialWindowX + dx).roundToInt().coerceIn(0, screenW - fabSizePx)
-                    fabY = (initialWindowY + dy).roundToInt()
-                        .coerceIn(topBoundary, screenH - fabSizePx - bottomBoundary)
-
-                    fabParams?.x = fabX
-                    fabParams?.y = fabY
-                    updateFabViewLayout()
+                    fabX = (start.x + dx).roundToInt().safeCoerceIn(0, screenSize.first - fabSizePx)
+                    fabY = clampFabY((start.y + dy).roundToInt())
+                    moveFabWindow(fabX, fabY)
                 }
 
                 override fun onDragEnd() {
+                    if (isDragging && !isStashing) snapToEdge()
                     isDragging = false
-                    if (!isStashing) snapToEdge()
                 }
 
                 override fun onSingleTap() {
@@ -445,9 +475,12 @@ class QuickBallService : AccessibilityService() {
             }
         }
 
-        wm.addView(fabView, fabParams)
+        if (!addWindow(view, params)) return
+        fabView = view
+        fabParams = params
 
         resetInactivityTimer()
+        scheduleMenuPreparation()
     }
 
     private fun removeFabWindow() {
@@ -568,8 +601,7 @@ class QuickBallService : AccessibilityService() {
             addUpdateListener { anim ->
                 val currentX = anim.animatedValue as Int
                 fabX = currentX
-                params.x = currentX
-                updateFabViewLayout()
+                moveFabWindow(currentX, params.y)
 
                 if (alpha != null) {
                     val fraction = anim.animatedFraction
@@ -593,6 +625,14 @@ class QuickBallService : AccessibilityService() {
         animator.start()
     }
 
+    private fun moveFabWindow(x: Int, y: Int) {
+        val params = fabParams ?: return
+        if (params.x == x && params.y == y) return
+        params.x = x
+        params.y = y
+        updateFabViewLayout()
+    }
+
     private fun updateFabViewLayout() {
         val wm = windowManager ?: return
         val view = fabView ?: return
@@ -608,7 +648,6 @@ class QuickBallService : AccessibilityService() {
             it.visibility = View.VISIBLE
             return
         }
-        val wm = windowManager ?: return
 
         val pill = SideKickView(this).apply {
             listener = QuickBallGestureListener()
@@ -616,11 +655,7 @@ class QuickBallService : AccessibilityService() {
         val params = createSystemWindowParams(0, 0)
         applyPillLayout(pill, params)
 
-        try {
-            wm.addView(pill, params)
-        } catch (_: WindowManager.BadTokenException) {
-            return
-        }
+        if (!addWindow(pill, params)) return
         pillView = pill
         pillParams = params
     }
@@ -641,24 +676,22 @@ class QuickBallService : AccessibilityService() {
 
     private fun expandMenu() {
         val wm = windowManager ?: return
+        val panel = ensureMenu() ?: return
+        val window = menuWindow ?: return
+        val params = menuParams ?: return
 
         isExpanded = true
         fabView?.setExpanded(true)
         stopInactivityTimer()
 
-        val window = menuWindow ?: createMenuWindow(wm) ?: return
-        val params = menuParams ?: return
-
         params.flags = params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
         runCatching { wm.updateViewLayout(window, params) }
         window.visibility = View.VISIBLE
 
-        val existingView = menuView
-        if (existingView != null) {
-            existingView.animateExpand()
-            return
-        }
+        panel.animateExpand()
+    }
 
+    private fun createMenuPanel(window: FrameLayout): FloatPanelView {
         val panel = FloatPanelView(
             context = this,
             fabX = getEdgeX(),
@@ -670,7 +703,7 @@ class QuickBallService : AccessibilityService() {
                 startCollapsingMenu()
             },
             onDismissFinished = {
-                removeMenuWindow()
+                hideMenuWindow()
                 resetInactivityTimer()
             },
             onMenuItemClicked = { menuItem ->
@@ -682,8 +715,29 @@ class QuickBallService : AccessibilityService() {
             }
         )
         menuView = panel
+        isMenuStale = false
         window.addView(panel)
-        panel.animateExpand()
+        return panel
+    }
+
+    private fun ensureMenu(): FloatPanelView? {
+        val window = menuWindow ?: createMenuWindow() ?: return null
+        if (isMenuStale && !isMenuVisible) discardMenuPanel()
+        return menuView ?: createMenuPanel(window)
+    }
+
+    private fun prepareMenu() {
+        if (fabView != null && !isDragging && !isMenuVisible) ensureMenu()
+    }
+
+    private fun scheduleMenuPreparation() {
+        stashHandler.removeCallbacks(prepareMenuRunnable)
+        stashHandler.postDelayed(prepareMenuRunnable, MENU_PREPARE_DELAY_MS)
+    }
+
+    private fun invalidateMenu() {
+        isMenuStale = true
+        scheduleMenuPreparation()
     }
 
     private fun unstashAndExpandMenu() {
@@ -693,8 +747,8 @@ class QuickBallService : AccessibilityService() {
         unstashFab()
     }
 
-    private fun createMenuWindow(wm: WindowManager): FrameLayout? {
-        val window = FrameLayout(this)
+    private fun createMenuWindow(): FrameLayout? {
+        val window = FrameLayout(this).apply { visibility = View.GONE }
         val params = createSystemWindowParams(
             width = WindowManager.LayoutParams.MATCH_PARENT,
             height = WindowManager.LayoutParams.MATCH_PARENT,
@@ -702,19 +756,14 @@ class QuickBallService : AccessibilityService() {
             x = 0
             y = 0
         }
-        try {
-            wm.addView(window, params)
-        } catch (_: WindowManager.BadTokenException) {
-            isExpanded = false
-            fabView?.setExpanded(false)
-            return null
-        }
+        if (!addWindow(window, params)) return null
         menuWindow = window
         menuParams = params
         return window
     }
 
     private fun startCollapsingMenu() {
+        if (!isExpanded) return
         isExpanded = false
         fabView?.setExpanded(false)
 
@@ -729,19 +778,20 @@ class QuickBallService : AccessibilityService() {
         view.animateCollapse()
     }
 
-    private fun removeMenuWindow() {
+    private fun hideMenuWindow() {
         isExpanded = false
         fabView?.setExpanded(false)
+        menuWindow?.visibility = View.GONE
+    }
 
-        menuWindow?.let {
-            it.removeAllViews()
-            it.visibility = View.GONE
-        }
+    private fun discardMenuPanel() {
+        menuWindow?.removeAllViews()
         menuView = null
     }
 
     private fun destroyMenuWindow() {
-        removeMenuWindow()
+        hideMenuWindow()
+        discardMenuPanel()
         menuWindow?.let {
             runCatching { windowManager?.removeView(it) }
             menuWindow = null
@@ -769,13 +819,12 @@ class QuickBallService : AccessibilityService() {
     }
 
     private fun recalculatePosition() {
-        if (isExpanded) {
-            removeMenuWindow()
-        }
+        if (isExpanded) hideMenuWindow()
+        invalidateMenu()
 
-        val (screenW, screenH) = screenSize
+        val (screenW, _) = screenSize
         fabX = getEdgeX(screenW)
-        fabY = getEdgeY(screenH)
+        fabY = getEdgeY()
 
         if (isStashed) {
             moveFab(if (isOnRight) screenW else -fabSizePx, STASH_ALPHA)
@@ -797,16 +846,24 @@ class QuickBallService : AccessibilityService() {
     }
 
     private fun updateScreenSize() {
-        windowManager?.let { screenSize = it.getScreenSize() }
+        val (w, h) = windowManager?.getScreenSize() ?: return
+        val shortSide = minOf(w, h)
+        val longSide = maxOf(w, h)
+
+        // Some devices keep reporting the portrait size in landscape.
+        screenSize = if (isLandscape) longSide to shortSide else shortSide to longSide
     }
 
     private fun getEdgeX(screenW: Int = screenSize.first): Int {
         return if (isOnRight) screenW - fabSizePx - edgePaddingPx else edgePaddingPx
     }
 
-    private fun getEdgeY(screenH: Int = screenSize.second): Int {
-        return (savedYFraction * screenH).roundToInt()
-            .coerceIn(topBoundary, screenH - fabSizePx - bottomBoundary)
+    private fun getEdgeY(): Int {
+        return clampFabY((savedYFraction * screenSize.second).roundToInt())
+    }
+
+    private fun clampFabY(y: Int): Int {
+        return y.safeCoerceIn(topBoundary, screenSize.second - fabSizePx - bottomBoundary)
     }
 
     private fun registerScreenReceiver() {
@@ -816,12 +873,12 @@ class QuickBallService : AccessibilityService() {
             addAction(Intent.ACTION_USER_PRESENT)
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(screenReceiver, filter, RECEIVER_EXPORTED)
-        } else {
-            @Suppress("UnspecifiedRegisterReceiverFlag")
-            registerReceiver(screenReceiver, filter)
-        }
+        ContextCompat.registerReceiver(
+            this,
+            screenReceiver,
+            filter,
+            ContextCompat.RECEIVER_EXPORTED
+        )
     }
 
     private fun unregisterReceiverSafe(receiver: BroadcastReceiver) {
@@ -831,6 +888,16 @@ class QuickBallService : AccessibilityService() {
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             refreshBallVisibility()
+        }
+    }
+
+    private fun addWindow(view: View, params: WindowManager.LayoutParams): Boolean {
+        val wm = windowManager ?: return false
+        return try {
+            wm.addView(view, params)
+            true
+        } catch (_: WindowManager.BadTokenException) {
+            false
         }
     }
 

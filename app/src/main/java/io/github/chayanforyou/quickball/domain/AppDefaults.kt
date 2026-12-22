@@ -3,6 +3,7 @@ package io.github.chayanforyou.quickball.domain
 import io.github.chayanforyou.quickball.domain.models.HapticIntensity
 import io.github.chayanforyou.quickball.domain.models.MenuAction
 import io.github.chayanforyou.quickball.domain.models.MenuConnectorStyle
+import io.github.chayanforyou.quickball.domain.models.MenuStyle
 
 object AppDefaults {
     const val BALL_SIZE = 45f
@@ -15,6 +16,7 @@ object AppDefaults {
     const val BALL_BORDER_WIDTH = 2f
     const val BORDER_WIDTH_MIN = 1f
     const val BORDER_WIDTH_MAX = 4f
+    val MENU_STYLE = MenuStyle.BRANCH.name
     const val MENU_COLOR = 0xBF2C2C2C.toInt()
     const val MENU_ICON_COLOR = 0xFFFFFFFF.toInt()
     const val MENU_BORDER_COLOR = 0x66FFFFFF
@@ -31,7 +33,7 @@ object AppDefaults {
     const val MENU_ICON_SIZE = 24f
     const val MENU_ICON_SIZE_MIN = 15f
     const val MENU_ICON_SIZE_MAX = 35f
-    const val MENU_RADIUS = 90f
+    const val MENU_RADIUS = 80f
     const val MENU_RADIUS_MIN = 60f
     const val MENU_RADIUS_MAX = 120f
     const val MENU_ITEMS_MIN = 3

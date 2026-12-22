@@ -51,13 +51,28 @@
 
     <!-- Advanced Settings -->
     <string name="advanced_settings_title">Advanced settings</string>
-    <string name="import_export_settings">Import or export settings</string>
-    <string name="import_settings">Import settings</string>
-    <string name="export_settings">Export settings</string>
-    <string name="settings_imported">Settings imported.</string>
-    <string name="settings_exported">Settings exported.</string>
-    <string name="settings_import_failed">Could not import. Choose a Quick Ball theme file.</string>
-    <string name="settings_export_failed">Could not export settings.</string>
+    <string name="import_export_theme">Import or export theme</string>
+    <string name="import_theme">Import theme</string>
+    <string name="export_theme">Export theme</string>
+    <string name="theme_imported">Theme imported.</string>
+    <string name="theme_exported">Theme exported.</string>
+    <string name="theme_import_failed">Could not import. Choose a Quick Ball theme file.</string>
+    <string name="theme_export_failed">Could not export theme.</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_section_title">Backup &amp; Restore</string>
+    <string name="backup_title">Back up settings</string>
+    <string name="backup_description">Save all settings to a file.</string>
+    <string name="backup_saved">Backup saved.</string>
+    <string name="backup_failed">Could not save the backup.</string>
+    <string name="restore_title">Restore settings</string>
+    <string name="restore_description">Replace all settings with a backup file.</string>
+    <string name="restore_confirm_title">Restore settings?</string>
+    <string name="restore_confirm_message">This replaces your current settings, shortcuts and theme.</string>
+    <string name="restore_confirm">Restore</string>
+    <string name="backup_restored">Settings restored.</string>
+    <string name="backup_restored_skipped">Settings restored. Shortcuts skipped because the app is not installed: %1$d</string>
+    <string name="restore_failed">Could not restore. Choose a valid Quick Ball backup file.</string>
 
     <!-- Lock Ball Position -->
     <string name="lock_ball_position_title">Lock ball position</string>
@@ -150,6 +165,16 @@
     <string name="setting_width_title">Width</string>
     <string name="setting_style_title">Style</string>
     <string name="menu_header_title">Menu</string>
+    <string name="menu_style_title">Menu style</string>
+    <string name="menu_style_branch">Branch</string>
+    <string name="menu_style_dial">Dial</string>
+    <string name="menu_style_blob">Blob</string>
+    <string name="menu_style_pie">Pie</string>
+    <string name="menu_style_dock">Dock</string>
+    <string name="menu_style_list">List</string>
+    <string name="menu_style_cyber">Cyber</string>
+    <string name="menu_style_honeycomb">Honeycomb</string>
+    <string name="menu_style_retro">Retro</string>
     <string name="menu_icon_color_title">Icon color</string>
     <string name="menu_size_title">Button size</string>
     <string name="menu_icon_size_title">Icon size</string>

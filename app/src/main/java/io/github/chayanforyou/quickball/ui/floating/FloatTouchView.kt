@@ -3,7 +3,6 @@ package io.github.chayanforyou.quickball.ui.floating
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.util.AttributeSet
@@ -15,15 +14,12 @@ import android.widget.ImageView
 import androidx.core.graphics.toColorInt
 import io.github.chayanforyou.quickball.R
 import io.github.chayanforyou.quickball.domain.AppPreference
+import io.github.chayanforyou.quickball.ui.floating.gesture.GestureDetector
+import io.github.chayanforyou.quickball.ui.floating.gesture.GestureListener
+import io.github.chayanforyou.quickball.ui.floating.renderer.createButtonShape
 import io.github.chayanforyou.quickball.utils.DensityUtils
 import kotlin.math.hypot
 
-/**
- * The main circular Floating Action Button (FAB).
- *
- * Renders a dark grey circular FAB that swaps between ic_menu_open and ic_menu_close when toggled,
- * and handles raw touch events for dragging, clicking, and release gestures via exposed callbacks.
- */
 class FloatTouchView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -75,27 +71,15 @@ class FloatTouchView @JvmOverloads constructor(
         update()
     }
 
-    /**
-     * Update floating ball appearance and size
-     */
     fun update() {
         setBallColor(prefs.ballColor)
         setBallIconColor(prefs.ballIconColor)
         updateBallSize()
     }
 
-    /**
-     * Update the background color of the floating ball.
-     */
     fun setBallColor(color: Int) {
-        background = GradientDrawable().apply {
-            this.shape = GradientDrawable.OVAL
-            setColor(color)
-
-            if (prefs.isBallBorderEnabled) {
-                setStroke(DensityUtils.dp2px(prefs.ballBorderWidth), prefs.ballBorderColor)
-            }
-        }
+        val borderWidth = if (prefs.isBallBorderEnabled) DensityUtils.dp2px(prefs.ballBorderWidth) else 0
+        background = createButtonShape(prefs.menuStyle, color, prefs.ballBorderColor, borderWidth)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             foreground = RippleDrawable(
                 RIPPLE_COLOR,
@@ -105,25 +89,16 @@ class FloatTouchView @JvmOverloads constructor(
         }
     }
 
-    /**
-     * Update the icon color of the floating ball.
-     */
     fun setBallIconColor(color: Int) {
         imageView.setColorFilter(color)
     }
 
-    /**
-     * Update the icon size
-     */
     fun updateBallSize() {
         imageView.layoutParams = LayoutParams(
             iconSize, iconSize, Gravity.CENTER
         )
     }
 
-    /**
-     * Set the expansion state, animate rotation, and swap the drawable.
-     */
     fun setExpanded(expanded: Boolean, animate: Boolean = true) {
         this.isExpanded = expanded
         val targetRotation = if (expanded) 180f else 0f

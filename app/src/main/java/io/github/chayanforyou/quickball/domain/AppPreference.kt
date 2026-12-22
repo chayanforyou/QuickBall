@@ -24,6 +24,7 @@ class AppPreference private constructor(context: Context) {
         private const val KEY_MENU_BORDER_COLOR = "menu_border_color"
         private const val KEY_MENU_BORDER_ENABLED = "menu_border_enabled"
         private const val KEY_MENU_BORDER_WIDTH = "menu_border_width"
+        private const val KEY_MENU_STYLE = "menu_style"
         private const val KEY_MENU_COLOR = "menu_color"
         private const val KEY_MENU_ICON_COLOR = "menu_icon_color"
         private const val KEY_MENU_CONNECTOR_COLOR = "menu_connector_color"
@@ -61,6 +62,9 @@ class AppPreference private constructor(context: Context) {
         private const val KEY_HAPTIC_FEEDBACK_ENABLED = "haptic_feedback_enabled"
         private const val KEY_HAPTIC_INTENSITY = "haptic_intensity"
 
+        // Public so listeners can skip it: turning the dial does not change how the menu looks
+        const val KEY_DIAL_POSITION = "dial_position"
+
         private val gson = Gson()
         private val menuItemListType = object : TypeToken<List<QuickBallMenuItem>>() {}.type
 
@@ -72,6 +76,14 @@ class AppPreference private constructor(context: Context) {
                 INSTANCE ?: AppPreference(context.applicationContext).also { INSTANCE = it }
             }
         }
+    }
+
+    fun registerChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    fun unregisterChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
     }
 
     var isOnboardingCompleted: Boolean
@@ -94,6 +106,15 @@ class AppPreference private constructor(context: Context) {
         get() = prefs.getInt(KEY_BALL_ICON_COLOR, AppDefaults.BALL_ICON_COLOR)
         set(value) = prefs.edit { putInt(KEY_BALL_ICON_COLOR, value) }
 
+    var menuStyle: String
+        get() = prefs.getString(KEY_MENU_STYLE, AppDefaults.MENU_STYLE) ?: AppDefaults.MENU_STYLE
+        set(value) = prefs.edit { putString(KEY_MENU_STYLE, value) }
+
+    // Index of the item in the top slot of the dial menu
+    var dialPosition: Int
+        get() = prefs.getInt(KEY_DIAL_POSITION, 0)
+        set(value) = prefs.edit { putInt(KEY_DIAL_POSITION, value) }
+
     var menuColor: Int
         get() = prefs.getInt(KEY_MENU_COLOR, AppDefaults.MENU_COLOR)
         set(value) = prefs.edit { putInt(KEY_MENU_COLOR, value) }
@@ -110,7 +131,7 @@ class AppPreference private constructor(context: Context) {
     var isBallBorderEnabled: Boolean
         get() = prefs.getBoolean(
             KEY_BALL_BORDER_ENABLED,
-            prefs.getFloat(KEY_BALL_BORDER_WIDTH, 0f) > 0f || AppDefaults.BALL_BORDER_ENABLED
+            prefs.getFloat(KEY_BALL_BORDER_WIDTH, 0f) > 0f
         )
         set(value) = prefs.edit { putBoolean(KEY_BALL_BORDER_ENABLED, value) }
 
@@ -127,7 +148,7 @@ class AppPreference private constructor(context: Context) {
     var isMenuBorderEnabled: Boolean
         get() = prefs.getBoolean(
             KEY_MENU_BORDER_ENABLED,
-            prefs.getFloat(KEY_MENU_BORDER_WIDTH, 0f) > 0f || AppDefaults.MENU_BORDER_ENABLED
+            prefs.getFloat(KEY_MENU_BORDER_WIDTH, 0f) > 0f
         )
         set(value) = prefs.edit { putBoolean(KEY_MENU_BORDER_ENABLED, value) }
 
@@ -274,7 +295,11 @@ class AppPreference private constructor(context: Context) {
         set(value) {
             try {
                 val json = gson.toJson(value)
-                prefs.edit { putString(KEY_SELECTED_MENU_ITEMS, json) }
+                prefs.edit {
+                    putString(KEY_SELECTED_MENU_ITEMS, json)
+                    // The old position may point to a different item now
+                    remove(KEY_DIAL_POSITION)
+                }
             } catch (e: Exception) {
                 Log.e("PreferenceManager", "Failed to save menu items", e)
             }
@@ -310,7 +335,7 @@ class AppPreference private constructor(context: Context) {
         }
     }
 
-    private fun getDefaultSelectedItems(): List<QuickBallMenuItem> {
+    fun getDefaultSelectedItems(): List<QuickBallMenuItem> {
         val defaultActions = listOf(
             MenuAction.VOLUME_UP,
             MenuAction.VOLUME_DOWN,

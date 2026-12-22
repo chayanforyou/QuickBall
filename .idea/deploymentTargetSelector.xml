@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-11-19T06:05:03.808661Z">
+        <DropdownSelection timestamp="2026-12-21T05:09:53.115437Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=/Users/chayan/.android/avd/Galaxy_A33.avd" />
+              <DeviceId pluginId="PhysicalDevice" identifier="serial=23231FDD4S00FK" />
             </handle>
           </Target>
         </DropdownSelection>

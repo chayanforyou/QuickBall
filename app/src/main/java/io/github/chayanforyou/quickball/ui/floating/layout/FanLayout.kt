@@ -1,4 +1,4 @@
-package io.github.chayanforyou.quickball.ui.floating
+package io.github.chayanforyou.quickball.ui.floating.layout
 
 import kotlin.math.PI
 import kotlin.math.abs
@@ -9,13 +9,6 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
-/**
- * Geometry of the radial menu, shared by the overlay and the settings previews.
- * How connectors look is up to [ConnectorRenderer].
- *
- * [offsets] are the item centers relative to the FAB center for a FAB on the right edge
- * (items fan out to the left), first item on top. All lengths use the unit of the inputs.
- */
 class FanLayout(
     val offsets: List<Pair<Float, Float>>,
     val arcRadius: Float,
@@ -34,30 +27,18 @@ class FanLayout(
         const val ARC_GAP_DP = 8f
         const val ARC_MIN_INSET_DP = 4f
 
-        /**
-         * Angle range covered by the items, as (start, sweep) in radians, from the first to
-         * the last item as seen from the FAB center.
-         */
         fun angleRange(offsets: List<Pair<Float, Float>>): Pair<Double, Double> {
             val middle = middleAngle(offsets)
             val deltas = angleDeltas(offsets)
             return Pair(middle + deltas.min(), deltas.max() - deltas.min())
         }
 
-        /**
-         * Bend of each curved connector, from -1 to 1: the outermost items bow away from
-         * the middle of the fan the most, the middle item stays straight.
-         */
         fun curveBends(offsets: List<Pair<Float, Float>>): List<Float> {
             val deltas = angleDeltas(offsets)
             val largest = deltas.maxOf { abs(it) }
             return deltas.map { if (largest > 0.0) (it / largest).toFloat() else 0f }
         }
 
-        /**
-         * Angle of the middle of the fan and the angle of each item relative to it, in radians.
-         * Measured from the middle so the values never wrap around.
-         */
         fun angleDeltas(offsets: List<Pair<Float, Float>>): List<Double> {
             val middle = middleAngle(offsets)
             return offsets.map { (offsetX, offsetY) ->
@@ -74,16 +55,6 @@ class FanLayout(
                 offsets.sumOf { it.first.toDouble() })
         }
 
-        /**
-         * Items are spread evenly around the horizontal axis. With more than
-         * [SINGLE_RING_MAX] items they alternate between an outer and an inner arc.
-         *
-         * [radius] is the radius of the (inner) arc. A small radius widens the fan up to
-         * [MAX_SWEEP_ANGLE] to keep items apart; only past that the radius grows.
-         *
-         * @param density length of one dp in the unit of the other inputs
-         * @param maxHalfSpan largest vertical distance from the FAB center to an item center
-         */
         fun compute(
             count: Int,
             buttonSize: Float,

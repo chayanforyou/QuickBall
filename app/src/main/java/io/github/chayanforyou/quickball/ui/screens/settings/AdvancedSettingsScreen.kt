@@ -2,11 +2,7 @@ package io.github.chayanforyou.quickball.ui.screens.settings
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.provider.OpenableColumns
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,7 +37,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,21 +50,24 @@ import io.github.chayanforyou.quickball.R
 import io.github.chayanforyou.quickball.core.QuickBallService
 import io.github.chayanforyou.quickball.domain.AppDefaults
 import io.github.chayanforyou.quickball.domain.models.MenuConnectorStyle
+import io.github.chayanforyou.quickball.domain.models.MenuStyle
 import io.github.chayanforyou.quickball.domain.models.QuickBallTheme
 import io.github.chayanforyou.quickball.ui.components.AppSwitch
+import io.github.chayanforyou.quickball.ui.components.rememberDocumentOpener
+import io.github.chayanforyou.quickball.ui.components.rememberDocumentSaver
+import io.github.chayanforyou.quickball.ui.screens.settings.components.BackupRestoreCard
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ColorPickerDialog
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ColorSettingRow
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ConnectorStyleBottomSheet
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ConnectorStyleRow
+import io.github.chayanforyou.quickball.ui.screens.settings.components.MenuStyleBottomSheet
+import io.github.chayanforyou.quickball.ui.screens.settings.components.MenuStyleRow
 import io.github.chayanforyou.quickball.ui.screens.settings.components.SliderSettingItem
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ThemeBottomSheet
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ThemePreviewColors
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ThemeRow
 import io.github.chayanforyou.quickball.ui.theme.AppCardDefaults
 import io.github.chayanforyou.quickball.ui.viewmodels.QuickBallViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -135,6 +133,7 @@ fun AdvancedSettingsScreen(
     var showBallBorderColorDialog by remember { mutableStateOf(false) }
     var showMenuBorderColorDialog by remember { mutableStateOf(false) }
     var showMenuConnectorColorDialog by remember { mutableStateOf(false) }
+    var showMenuStyleSheet by remember { mutableStateOf(false) }
     var showConnectorStyleSheet by remember { mutableStateOf(false) }
     var showThemeSheet by remember { mutableStateOf(false) }
     var showPillColorDialog by remember { mutableStateOf(false) }
@@ -142,45 +141,22 @@ fun AdvancedSettingsScreen(
     var showToastFgColorDialog by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
 
-    val scope = rememberCoroutineScope()
-
-    val exportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/octet-stream")
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        val json = viewModel.exportThemeConfig()
-        scope.launch {
-            val saved = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use {
-                        it.write(json.toByteArray())
-                    } ?: error("No output stream")
-                }.isSuccess
-            }
-            val message = if (saved) R.string.settings_exported else R.string.settings_export_failed
+    val exportTheme = rememberDocumentSaver(
+        content = { viewModel.exportThemeConfig() },
+        onResult = { saved ->
+            val message = if (saved) R.string.theme_exported else R.string.theme_export_failed
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
-    }
+    )
 
-    val importLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val json = withContext(Dispatchers.IO) {
-                runCatching {
-                    if (!context.fileName(uri).endsWith(".qbtheme", ignoreCase = true)) return@runCatching null
-                    context.contentResolver.openInputStream(uri)?.use { it.reader().readText() }
-                }.getOrNull()
-            }
-            val imported = json != null && viewModel.importThemeConfig(json)
-            if (imported) {
-                context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-                context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
-            }
-            val message = if (imported) R.string.settings_imported else R.string.settings_import_failed
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    val importTheme = rememberDocumentOpener(".qbtheme") { json ->
+        val imported = json != null && viewModel.importThemeConfig(json)
+        if (imported) {
+            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
+            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
         }
+        val message = if (imported) R.string.theme_imported else R.string.theme_import_failed
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
     Scaffold(
@@ -206,13 +182,13 @@ fun AdvancedSettingsScreen(
                     Box {
                         TooltipBox(
                             positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-                            tooltip = { PlainTooltip { Text(stringResource(R.string.import_export_settings)) } },
+                            tooltip = { PlainTooltip { Text(stringResource(R.string.import_export_theme)) } },
                             state = rememberTooltipState()
                         ) {
                             IconButton(onClick = { showOverflowMenu = true }) {
                                 Icon(
                                     imageVector = Icons.Default.MoreVert,
-                                    contentDescription = stringResource(R.string.import_export_settings)
+                                    contentDescription = stringResource(R.string.import_export_theme)
                                 )
                             }
                         }
@@ -221,19 +197,19 @@ fun AdvancedSettingsScreen(
                             onDismissRequest = { showOverflowMenu = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.import_settings)) },
+                                text = { Text(stringResource(R.string.import_theme)) },
                                 leadingIcon = { Icon(Icons.Outlined.FileDownload, contentDescription = null) },
                                 onClick = {
                                     showOverflowMenu = false
-                                    importLauncher.launch(arrayOf("*/*"))
+                                    importTheme()
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.export_settings)) },
+                                text = { Text(stringResource(R.string.export_theme)) },
                                 leadingIcon = { Icon(Icons.Outlined.FileUpload, contentDescription = null) },
                                 onClick = {
                                     showOverflowMenu = false
-                                    exportLauncher.launch("quickball.qbtheme")
+                                    exportTheme("quickball.qbtheme")
                                 }
                             )
                         }
@@ -271,51 +247,71 @@ fun AdvancedSettingsScreen(
                 )
             }
 
-            // Connector Settings Header & Card
-            Text(
-                text = stringResource(R.string.connector_section_title),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, top = 12.dp)
-            )
-
+            // Menu Style Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = AppCardDefaults.cardColors()
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                MenuStyleRow(
+                    title = stringResource(R.string.menu_style_title),
+                    selectedStyleName = uiState.menuStyle,
+                    onReset = {
+                        viewModel.resetMenuStyle()
+                        context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
+                    },
+                    onClick = { showMenuStyleSheet = true },
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+
+            // Connector Settings Header & Card, only for menu styles that draw them
+            if (MenuStyle.entries.find { it.name == uiState.menuStyle }?.hasConnectors != false) {
+                Text(
+                    text = stringResource(R.string.connector_section_title),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, top = 12.dp)
+                )
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = AppCardDefaults.cardColors()
                 ) {
-                    // Menu Connector Style Setting Option
-                    ConnectorStyleRow(
-                        title = stringResource(R.string.setting_style_title),
-                        selectedStyleName = menuConnectorStyle,
-                        onReset = { viewModel.resetMenuConnectorStyle() },
-                        onClick = { showConnectorStyleSheet = true }
-                    )
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        // Menu Connector Style Setting Option
+                        ConnectorStyleRow(
+                            title = stringResource(R.string.setting_style_title),
+                            selectedStyleName = menuConnectorStyle,
+                            onReset = { viewModel.resetMenuConnectorStyle() },
+                            onClick = { showConnectorStyleSheet = true }
+                        )
 
-                    // Menu Connector Color Setting Option
-                    ColorSettingRow(
-                        title = stringResource(R.string.setting_color_title),
-                        color = menuConnectorColor,
-                        onReset = { viewModel.resetMenuConnectorColor() },
-                        onClick = { showMenuConnectorColorDialog = true }
-                    )
+                        // Menu Connector Color Setting Option
+                        ColorSettingRow(
+                            title = stringResource(R.string.setting_color_title),
+                            color = menuConnectorColor,
+                            onReset = { viewModel.resetMenuConnectorColor() },
+                            onClick = { showMenuConnectorColorDialog = true }
+                        )
 
-                    // Menu Connector Width Setting Option
-                    SliderSettingItem(
-                        title = stringResource(R.string.setting_width_title),
-                        value = menuConnectorWidth,
-                        valueRange = AppDefaults.MENU_CONNECTOR_WIDTH_MIN..AppDefaults.MENU_CONNECTOR_WIDTH_MAX,
-                        steps = 19,
-                        decimals = 1,
-                        enabled = menuConnectorStyle != MenuConnectorStyle.NONE.name,
-                        onValueChange = { viewModel.setMenuConnectorWidth(it) },
-                        onReset = { viewModel.resetMenuConnectorWidth() }
-                    )
+                        // Menu Connector Width Setting Option
+                        SliderSettingItem(
+                            title = stringResource(R.string.setting_width_title),
+                            value = menuConnectorWidth,
+                            valueRange = AppDefaults.MENU_CONNECTOR_WIDTH_MIN..AppDefaults.MENU_CONNECTOR_WIDTH_MAX,
+                            steps = 19,
+                            decimals = 1,
+                            enabled = menuConnectorStyle != MenuConnectorStyle.NONE.name,
+                            onValueChange = { viewModel.setMenuConnectorWidth(it) },
+                            onReset = { viewModel.resetMenuConnectorWidth() }
+                        )
+                    }
                 }
             }
 
@@ -627,6 +623,20 @@ fun AdvancedSettingsScreen(
                     )
                 }
             }
+
+            // Backup & Restore Header & Card
+            Text(
+                text = stringResource(R.string.backup_section_title),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, top = 12.dp)
+            )
+
+            BackupRestoreCard(
+                viewModel = viewModel,
+                onRestored = { context.controlQuickBallService(QuickBallService.ACTION_RELOAD) }
+            )
         }
     }
 
@@ -713,6 +723,18 @@ fun AdvancedSettingsScreen(
         )
     }
 
+    if (showMenuStyleSheet) {
+        MenuStyleBottomSheet(
+            title = stringResource(R.string.menu_style_title),
+            selectedStyleName = uiState.menuStyle,
+            onStyleSelected = {
+                viewModel.setMenuStyle(it.name)
+                context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
+            },
+            onDismissRequest = { showMenuStyleSheet = false }
+        )
+    }
+
     if (showConnectorStyleSheet) {
         ConnectorStyleBottomSheet(
             title = stringResource(R.string.connector_section_title),
@@ -788,12 +810,6 @@ private fun SettingsSubHeader(
             trailing?.invoke()
         }
     }
-}
-
-private fun Context.fileName(uri: Uri): String {
-    return contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-        if (it.moveToFirst()) it.getString(0) else null
-    }.orEmpty()
 }
 
 private fun Context.controlQuickBallService(action: String) {

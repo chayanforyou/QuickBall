@@ -1,4 +1,4 @@
-package io.github.chayanforyou.quickball.ui.floating
+package io.github.chayanforyou.quickball.ui.floating.gesture
 
 import android.content.Context
 import android.os.Handler
@@ -8,9 +8,6 @@ import android.view.ViewConfiguration
 import kotlin.math.abs
 import kotlin.math.hypot
 
-/**
- * Interface for views or listeners that handle floating gesture actions.
- */
 interface GestureListener {
     fun onTouchDown() {}
     fun onTouchCancel() {}
@@ -24,11 +21,6 @@ interface GestureListener {
     fun onDragEnd() {}
 }
 
-/**
- * Reusable gesture detector for floating overlay views (e.g. Floating Button and Pill View).
- *
- * Recognizes single tap, double tap, triple tap, long press, and vertical swipe gestures.
- */
 class GestureDetector(
     context: Context,
     var listener: GestureListener? = null,

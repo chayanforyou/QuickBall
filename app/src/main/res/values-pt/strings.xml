@@ -51,13 +51,28 @@
 
     <!-- Advanced Settings -->
     <string name="advanced_settings_title">Configurações avançadas</string>
-    <string name="import_export_settings">Importar ou exportar configurações</string>
-    <string name="import_settings">Importar configurações</string>
-    <string name="export_settings">Exportar configurações</string>
-    <string name="settings_imported">Configurações importadas.</string>
-    <string name="settings_exported">Configurações exportadas.</string>
-    <string name="settings_import_failed">Não foi possível importar. Escolha um arquivo de tema do Quick Ball.</string>
-    <string name="settings_export_failed">Não foi possível exportar as configurações.</string>
+    <string name="import_export_theme">Importar ou exportar tema</string>
+    <string name="import_theme">Importar tema</string>
+    <string name="export_theme">Exportar tema</string>
+    <string name="theme_imported">Tema importado.</string>
+    <string name="theme_exported">Tema exportado.</string>
+    <string name="theme_import_failed">Não foi possível importar. Escolha um arquivo de tema do Quick Ball.</string>
+    <string name="theme_export_failed">Não foi possível exportar o tema.</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_section_title">Backup e restauração</string>
+    <string name="backup_title">Fazer backup das configurações</string>
+    <string name="backup_description">Salve todas as configurações em um arquivo.</string>
+    <string name="backup_saved">Backup salvo.</string>
+    <string name="backup_failed">Não foi possível salvar o backup.</string>
+    <string name="restore_title">Restaurar configurações</string>
+    <string name="restore_description">Substitua todas as configurações por um arquivo de backup.</string>
+    <string name="restore_confirm_title">Restaurar configurações?</string>
+    <string name="restore_confirm_message">Suas configurações, atalhos e tema atuais serão substituídos.</string>
+    <string name="restore_confirm">Restaurar</string>
+    <string name="backup_restored">Configurações restauradas.</string>
+    <string name="backup_restored_skipped">Configurações restauradas. Atalhos ignorados porque o app não está instalado: %1$d</string>
+    <string name="restore_failed">Não foi possível restaurar. Escolha um arquivo de backup válido do Quick Ball.</string>
 
     <!-- Lock Ball Position -->
     <string name="lock_ball_position_title">Bloquear posição da bola</string>
@@ -150,6 +165,16 @@
     <string name="setting_width_title">Largura</string>
     <string name="setting_style_title">Estilo</string>
     <string name="menu_header_title">Menu</string>
+    <string name="menu_style_title">Estilo do menu</string>
+    <string name="menu_style_branch">Ramos</string>
+    <string name="menu_style_dial">Disco</string>
+    <string name="menu_style_blob">Fluido</string>
+    <string name="menu_style_pie">Pizza</string>
+    <string name="menu_style_dock">Dock</string>
+    <string name="menu_style_list">Lista</string>
+    <string name="menu_style_cyber">Cyber</string>
+    <string name="menu_style_honeycomb">Favo</string>
+    <string name="menu_style_retro">Retrô</string>
     <string name="menu_icon_color_title">Cor do ícone</string>
     <string name="menu_size_title">Tamanho do botão</string>
     <string name="menu_icon_size_title">Tamanho do ícone</string>

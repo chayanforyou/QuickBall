@@ -108,3 +108,10 @@ fun WindowManager.getScreenSize(): Pair<Int, Int> {
         }
     }
 }
+
+/**
+ * Like [coerceIn], but returns [min] instead of throwing when [max] is below [min].
+ */
+fun Int.safeCoerceIn(min: Int, max: Int): Int {
+    return coerceIn(min, maxOf(min, max))
+}

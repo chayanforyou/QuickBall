@@ -51,13 +51,28 @@
 
     <!-- Advanced Settings -->
     <string name="advanced_settings_title">Ajustes avanzados</string>
-    <string name="import_export_settings">Importar o exportar ajustes</string>
-    <string name="import_settings">Importar ajustes</string>
-    <string name="export_settings">Exportar ajustes</string>
-    <string name="settings_imported">Ajustes importados.</string>
-    <string name="settings_exported">Ajustes exportados.</string>
-    <string name="settings_import_failed">No se pudo importar. Elige un archivo de tema de Quick Ball.</string>
-    <string name="settings_export_failed">No se pudieron exportar los ajustes.</string>
+    <string name="import_export_theme">Importar o exportar tema</string>
+    <string name="import_theme">Importar tema</string>
+    <string name="export_theme">Exportar tema</string>
+    <string name="theme_imported">Tema importado.</string>
+    <string name="theme_exported">Tema exportado.</string>
+    <string name="theme_import_failed">No se pudo importar. Elige un archivo de tema de Quick Ball.</string>
+    <string name="theme_export_failed">No se pudo exportar el tema.</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_section_title">Copia de seguridad y restauración</string>
+    <string name="backup_title">Hacer copia de seguridad</string>
+    <string name="backup_description">Guarda todos los ajustes en un archivo.</string>
+    <string name="backup_saved">Copia de seguridad guardada.</string>
+    <string name="backup_failed">No se pudo guardar la copia de seguridad.</string>
+    <string name="restore_title">Restaurar ajustes</string>
+    <string name="restore_description">Reemplaza todos los ajustes con una copia de seguridad.</string>
+    <string name="restore_confirm_title">¿Restaurar ajustes?</string>
+    <string name="restore_confirm_message">Se reemplazarán tus ajustes, accesos directos y tema actuales.</string>
+    <string name="restore_confirm">Restaurar</string>
+    <string name="backup_restored">Ajustes restaurados.</string>
+    <string name="backup_restored_skipped">Ajustes restaurados. Accesos directos omitidos porque la app no está instalada: %1$d</string>
+    <string name="restore_failed">No se pudo restaurar. Elige una copia de seguridad válida de Quick Ball.</string>
 
     <!-- Lock Ball Position -->
     <string name="lock_ball_position_title">Bloquear posición de la bola</string>
@@ -150,6 +165,16 @@
     <string name="setting_width_title">Ancho</string>
     <string name="setting_style_title">Estilo</string>
     <string name="menu_header_title">Menú</string>
+    <string name="menu_style_title">Estilo del menú</string>
+    <string name="menu_style_branch">Ramas</string>
+    <string name="menu_style_dial">Dial</string>
+    <string name="menu_style_blob">Fluido</string>
+    <string name="menu_style_pie">Tarta</string>
+    <string name="menu_style_dock">Dock</string>
+    <string name="menu_style_list">Lista</string>
+    <string name="menu_style_cyber">Cyber</string>
+    <string name="menu_style_honeycomb">Panal</string>
+    <string name="menu_style_retro">Retro</string>
     <string name="menu_icon_color_title">Color del icono</string>
     <string name="menu_size_title">Tamaño del botón</string>
     <string name="menu_icon_size_title">Tamaño del icono</string>

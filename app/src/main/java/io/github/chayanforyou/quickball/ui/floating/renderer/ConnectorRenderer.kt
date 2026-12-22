@@ -1,4 +1,4 @@
-package io.github.chayanforyou.quickball.ui.floating
+package io.github.chayanforyou.quickball.ui.floating.renderer
 
 import android.graphics.Canvas
 import android.graphics.Color
@@ -15,19 +15,6 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/**
- * Draws menu connectors in one [MenuConnectorStyle] on an Android [Canvas].
- *
- * The overlay ([FloatPanelView]) and the Compose previews (through the native canvas) both
- * draw with this class, so each style is defined once and looks the same everywhere.
- *
- * Positions are given by the caller: a center point (the FAB), a unit direction toward an
- * item, and distances from the center where the connector starts and ends. The caller owns
- * the geometry and the animation; this class only owns how a style looks.
- *
- * @param color connector color, including its alpha
- * @param strokeWidth line width in pixels; dots, dashes, waves and the rest scale with it
- */
 class ConnectorRenderer(
     val style: MenuConnectorStyle,
     color: Int,
@@ -79,7 +66,6 @@ class ConnectorRenderer(
         private const val BUBBLE_END_RATIO = 1.6f
     }
 
-    /** Ring styles also draw an arc around the FAB through the start of every connector. */
     val hasRing = style == MenuConnectorStyle.LINE_RING || style == MenuConnectorStyle.DOT_RING
 
     private val isDotted = style == MenuConnectorStyle.DOTTED || style == MenuConnectorStyle.DOT_RING
@@ -100,14 +86,6 @@ class ConnectorRenderer(
         strokeJoin = Paint.Join.ROUND
     }
 
-    /**
-     * Arc around a center: the ring of the ring styles, or the arc of the Arc style.
-     * Dotted styles draw it as evenly spaced dots, with a dot exactly on each end.
-     *
-     * @param startAngle start in radians; 0 points right, angles grow clockwise
-     * @param sweepAngle length of the arc in radians
-     * @param opacity 0 to 1, multiplied with the color's own alpha
-     */
     fun drawRing(
         canvas: Canvas,
         centerX: Float,
@@ -146,12 +124,6 @@ class ConnectorRenderer(
         )
     }
 
-    /**
-     * One connector, from [start] to [end] along a unit direction from the center.
-     *
-     * @param opacity 0 to 1, multiplied with the color's own alpha
-     * @param bend Curve style only: -1 to 1, how far and to which side the line bows
-     */
     fun drawConnector(
         canvas: Canvas,
         centerX: Float,
@@ -322,10 +294,6 @@ class ConnectorRenderer(
 
     // ---- Wave shapes --------------------------------------------------------------------
 
-    /**
-     * Sine wave along the line, as alternating x, y. A whole number of half waves, so it
-     * meets both ends on the center line.
-     */
     private fun wavePoints(line: Line): FloatArray {
         val length = line.end - line.start
         val halfWave = strokeWidth * WAVE_LENGTH_RATIO / 2f
@@ -341,10 +309,6 @@ class ConnectorRenderer(
         }
     }
 
-    /**
-     * Triangle wave along the line, as alternating x, y corner points. Every slope is
-     * equal: peaks sit halfway along each half wave, and both ends sit on the center line.
-     */
     private fun zigzagPoints(line: Line): FloatArray {
         val length = line.end - line.start
         val halfWave = strokeWidth * ZIGZAG_LENGTH_RATIO / 2f
@@ -368,10 +332,6 @@ class ConnectorRenderer(
         }
     }
 
-    /**
-     * A connector's axis: positions are measured [along] the direction from the center, and
-     * [across] it, positive to the clockwise side.
-     */
     private class Line(
         val centerX: Float,
         val centerY: Float,

@@ -1,9 +1,5 @@
 package io.github.chayanforyou.quickball.domain.models
 
-import com.google.gson.GsonBuilder
-import com.google.gson.JsonObject
-import com.google.gson.JsonParseException
-
 data class ThemeConfig(
     val format: String? = FORMAT,
     val version: Int? = VERSION,
@@ -28,6 +24,7 @@ data class ThemeConfig(
     )
 
     data class Menu(
+        val style: String? = null,
         val color: String? = null,
         val iconColor: String? = null,
         val size: Float? = null,
@@ -54,72 +51,14 @@ data class ThemeConfig(
         val textColor: String? = null
     )
 
-    fun toJson(): String {
-        val root = JsonObject().apply {
-            addProperty("format", format)
-            addProperty("version", version)
-            ball?.let { ball ->
-                add("ball", JsonObject().apply {
-                    addProperty("color", ball.color)
-                    addProperty("iconColor", ball.iconColor)
-                    addProperty("size", ball.size)
-                    ball.border?.let { add("border", it.toJsonObject()) }
-                })
-            }
-            menu?.let { menu ->
-                add("menu", JsonObject().apply {
-                    addProperty("color", menu.color)
-                    addProperty("iconColor", menu.iconColor)
-                    addProperty("size", menu.size)
-                    addProperty("iconSize", menu.iconSize)
-                    addProperty("radius", menu.radius)
-                    menu.border?.let { add("border", it.toJsonObject()) }
-                })
-            }
-            connector?.let { connector ->
-                add("connector", JsonObject().apply {
-                    addProperty("style", connector.style)
-                    addProperty("color", connector.color)
-                    addProperty("width", connector.width)
-                })
-            }
-            pill?.let { pill ->
-                add("pill", JsonObject().apply {
-                    addProperty("color", pill.color)
-                    addProperty("height", pill.height)
-                    addProperty("thickness", pill.thickness)
-                    addProperty("touchWidth", pill.touchWidth)
-                })
-            }
-            toast?.let { toast ->
-                add("toast", JsonObject().apply {
-                    addProperty("backgroundColor", toast.backgroundColor)
-                    addProperty("textColor", toast.textColor)
-                })
-            }
-        }
-        return gson.toJson(root)
-    }
-
-    private fun Border.toJsonObject() = JsonObject().apply {
-        addProperty("enabled", enabled)
-        addProperty("color", color)
-        addProperty("width", width)
-    }
+    fun toJson(): String = ConfigJson.gson.toJson(this)
 
     companion object {
         const val FORMAT = "quickball-theme"
         const val VERSION = 1
 
-        private val gson = GsonBuilder().setPrettyPrinting().create()
-
         fun fromJson(json: String): ThemeConfig? {
-            val config = try {
-                gson.fromJson(json, ThemeConfig::class.java)
-            } catch (_: JsonParseException) {
-                null
-            }
-            return config?.takeIf { it.format == FORMAT }
+            return ConfigJson.parse<ThemeConfig>(json)?.takeIf { it.format == FORMAT }
         }
 
         fun Int.toHex(): String = "#%08X".format(this)

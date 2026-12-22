@@ -1,0 +1,4 @@
+- New menu styles
+- Backup and restore for all settings
+- Fixed ball position in landscape and after display size changes
+- Fixed crashes and freezes

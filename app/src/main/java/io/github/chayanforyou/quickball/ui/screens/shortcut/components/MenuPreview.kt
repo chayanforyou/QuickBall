@@ -27,7 +27,7 @@ import io.github.chayanforyou.quickball.domain.models.MenuAction
 import io.github.chayanforyou.quickball.domain.models.MenuConnectorStyle
 import io.github.chayanforyou.quickball.domain.models.QuickBallMenuItem
 import io.github.chayanforyou.quickball.ui.components.drawConnectors
-import io.github.chayanforyou.quickball.ui.floating.FanLayout
+import io.github.chayanforyou.quickball.ui.floating.layout.FanLayout
 import io.github.chayanforyou.quickball.ui.floating.FloatTouchView
 import io.github.chayanforyou.quickball.ui.viewmodels.QuickBallUiState
 import io.github.chayanforyou.quickball.utils.getAppIcon

@@ -51,13 +51,28 @@
 
     <!-- Advanced Settings -->
     <string name="advanced_settings_title">Erweiterte Einstellungen</string>
-    <string name="import_export_settings">Einstellungen importieren oder exportieren</string>
-    <string name="import_settings">Einstellungen importieren</string>
-    <string name="export_settings">Einstellungen exportieren</string>
-    <string name="settings_imported">Einstellungen importiert.</string>
-    <string name="settings_exported">Einstellungen exportiert.</string>
-    <string name="settings_import_failed">Import fehlgeschlagen. Wähle eine Quick Ball-Theme-Datei.</string>
-    <string name="settings_export_failed">Einstellungen konnten nicht exportiert werden.</string>
+    <string name="import_export_theme">Theme importieren oder exportieren</string>
+    <string name="import_theme">Theme importieren</string>
+    <string name="export_theme">Theme exportieren</string>
+    <string name="theme_imported">Theme importiert.</string>
+    <string name="theme_exported">Theme exportiert.</string>
+    <string name="theme_import_failed">Import fehlgeschlagen. Wähle eine Quick Ball-Theme-Datei.</string>
+    <string name="theme_export_failed">Theme konnte nicht exportiert werden.</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_section_title">Sichern &amp; Wiederherstellen</string>
+    <string name="backup_title">Einstellungen sichern</string>
+    <string name="backup_description">Alle Einstellungen in einer Datei speichern.</string>
+    <string name="backup_saved">Sicherung gespeichert.</string>
+    <string name="backup_failed">Sicherung konnte nicht gespeichert werden.</string>
+    <string name="restore_title">Einstellungen wiederherstellen</string>
+    <string name="restore_description">Alle Einstellungen durch eine Sicherungsdatei ersetzen.</string>
+    <string name="restore_confirm_title">Einstellungen wiederherstellen?</string>
+    <string name="restore_confirm_message">Deine aktuellen Einstellungen, Verknüpfungen und dein Theme werden ersetzt.</string>
+    <string name="restore_confirm">Wiederherstellen</string>
+    <string name="backup_restored">Einstellungen wiederhergestellt.</string>
+    <string name="backup_restored_skipped">Einstellungen wiederhergestellt. Übersprungene Verknüpfungen, da die App nicht installiert ist: %1$d</string>
+    <string name="restore_failed">Wiederherstellung fehlgeschlagen. Wähle eine gültige Quick Ball-Sicherungsdatei.</string>
 
     <!-- Lock Ball Position -->
     <string name="lock_ball_position_title">Ballposition sperren</string>
@@ -150,6 +165,16 @@
     <string name="setting_width_title">Breite</string>
     <string name="setting_style_title">Stil</string>
     <string name="menu_header_title">Menü</string>
+    <string name="menu_style_title">Menüstil</string>
+    <string name="menu_style_branch">Zweige</string>
+    <string name="menu_style_dial">Wählscheibe</string>
+    <string name="menu_style_blob">Fließend</string>
+    <string name="menu_style_pie">Torte</string>
+    <string name="menu_style_dock">Dock</string>
+    <string name="menu_style_list">Liste</string>
+    <string name="menu_style_cyber">Cyber</string>
+    <string name="menu_style_honeycomb">Wabe</string>
+    <string name="menu_style_retro">Retro</string>
     <string name="menu_icon_color_title">Symbolfarbe</string>
     <string name="menu_size_title">Tastengröße</string>
     <string name="menu_icon_size_title">Symbolgröße</string>
