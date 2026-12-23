@@ -17,6 +17,7 @@ object AppDefaults {
     const val BORDER_WIDTH_MIN = 1f
     const val BORDER_WIDTH_MAX = 4f
     val MENU_STYLE = MenuStyle.BRANCH.name
+    const val DIAL_PEEK_ENABLED = true
     const val MENU_COLOR = 0xBF2C2C2C.toInt()
     const val MENU_ICON_COLOR = 0xFFFFFFFF.toInt()
     const val MENU_BORDER_COLOR = 0x66FFFFFF

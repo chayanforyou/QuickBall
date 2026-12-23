@@ -15,8 +15,8 @@
     <string name="accessibility_service_description">快球浮动球服务，在您的屏幕上提供浮动球覆盖层，以便快速访问功能。</string>
 
     <!-- Home Fragment -->
-    <string name="home_title">Quick ball</string>
-    <string name="enable_quick_ball">开启 Quick ball</string>
+    <string name="home_title">Quick Ball</string>
+    <string name="enable_quick_ball">开启 Quick Ball</string>
     <string name="settings_label">设置</string>
 
     <!-- Setup Card -->
@@ -93,14 +93,28 @@
     <string name="system_settings_title">修改系统设置</string>
 
     <!-- Select Shortcut Fragment -->
-    <string name="quick_settings_title">快速设置</string>
+    <string name="actions_title">操作</string>
     <string name="apps_title">应用</string>
+    <string name="app_shortcut_not_supported">此快捷方式仅适用于桌面启动器</string>
+    <string name="developer_options_disabled">请先在手机设置中开启开发者选项</string>
+    <string name="battery_saver_charging">充电时无法使用省电模式</string>
+    <string name="not_supported_on_device">此手机不支持该功能</string>
+    <string name="restart_title">重新启动手机？</string>
+    <string name="restart_message">打开的应用中未保存的内容将会丢失。</string>
+    <string name="shizuku_use">使用 Shizuku</string>
+    <string name="shizuku_running">Shizuku 运行中</string>
+    <string name="shizuku_not_running">Shizuku 未运行</string>
+    <string name="shizuku_allow">允许 Shizuku</string>
+    <string name="shizuku_denied">请在 Shizuku 应用中允许 Quick Ball</string>
+    <string name="usb_debugging_off_title">关闭 USB 调试？</string>
+    <string name="usb_debugging_off_message">Shizuku 也可能随之停止。之后您可能需要在手机设置中重新开启 USB 调试。</string>
+    <string name="turn_off">关闭</string>
     <string name="select_shortcut_description">点按快捷方式即可更改</string>
     <string name="reorder_shortcut_description">拖动手柄以重新排序</string>
     <string name="drag_handle_description">拖动以重新排序</string>
     <string name="add_shortcut">添加快捷方式</string>
     <string name="remove_shortcut">移除快捷方式</string>
-    <string name="choose_shortcut_title">选择快捷方式</string>
+    <string name="search_hint">搜索</string>
     <string name="shortcut_limit_description">可设置 %1$d 到 %2$d 个快捷方式</string>
     <string name="preview_title">预览</string>
 
@@ -144,6 +158,15 @@
     <string name="menu_notification">通知</string>
     <string name="menu_quick_settings">快速设置</string>
     <string name="menu_power_dialog">电源菜单</string>
+    <string name="menu_location">切换位置信息</string>
+    <string name="menu_dark_mode">切换深色模式</string>
+    <string name="menu_battery_saver">切换省电模式</string>
+    <string name="menu_data_saver">切换流量节省程序</string>
+    <string name="menu_nfc">切换 NFC</string>
+    <string name="menu_extra_dim">切换极暗模式</string>
+    <string name="menu_restart">重新启动</string>
+    <string name="menu_developer_options">开发者选项</string>
+    <string name="menu_usb_debugging">USB 调试</string>
 
     <!-- Color Picker -->
     <string name="choose_color">选择颜色</string>
@@ -166,6 +189,7 @@
     <string name="setting_style_title">样式</string>
     <string name="menu_header_title">菜单</string>
     <string name="menu_style_title">菜单样式</string>
+    <string name="dial_peek_title">在边缘显示后续项目</string>
     <string name="menu_style_branch">分支</string>
     <string name="menu_style_dial">拨盘</string>
     <string name="menu_style_blob">流体</string>
@@ -198,7 +222,6 @@
     <string name="pill_height_title">高度</string>
     <string name="pill_thickness_title">厚度</string>
     <string name="pill_touch_width_title">触摸区域宽度</string>
-    <string name="pill_arc_angle_title">弧度角</string>
 
     <!-- Toast -->
     <string name="toast_header_title">弹出提示</string>
@@ -218,6 +241,7 @@
     <string name="swipe_up_title">向上滑动</string>
     <string name="swipe_down_title">向下滑动</string>
     <string name="select_gesture_action_title">选择操作</string>
+    <string name="gesture_action_none">无</string>
 
     <!-- Haptics -->
     <string name="haptics_header_title">触感反馈</string>

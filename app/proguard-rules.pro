@@ -18,6 +18,9 @@
 -keep class ru.noties.markwon.** { *; }
 -keep class ru.noties.markwon.image.** { *; }
 
+# Shizuku starts this class by its name
+-keep class io.github.chayanforyou.quickball.shizuku.ShellService { *; }
+
 # Gson & Domain Models
 -keep class com.google.gson.** { *; }
 -keep class io.github.chayanforyou.quickball.domain.models.** { *; }

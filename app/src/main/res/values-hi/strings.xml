@@ -15,8 +15,8 @@
     <string name="accessibility_service_description">क्विकबॉल फ्लोटिंग बॉल सेवा जो सुविधाओं तक त्वरित पहुंच के लिए आपकी स्क्रीन पर एक फ्लोटिंग बॉल ओवरले प्रदान करती है।</string>
 
     <!-- Home Fragment -->
-    <string name="home_title">Quick ball</string>
-    <string name="enable_quick_ball">Quick ball चालू करें</string>
+    <string name="home_title">Quick Ball</string>
+    <string name="enable_quick_ball">Quick Ball चालू करें</string>
     <string name="settings_label">सेटिंग्स</string>
 
     <!-- Setup Card -->
@@ -93,14 +93,28 @@
     <string name="system_settings_title">सिस्टम सेटिंग्स संशोधित करें</string>
 
     <!-- Select Shortcut Fragment -->
-    <string name="quick_settings_title">त्वरित सेटिंग्स</string>
+    <string name="actions_title">एक्शन</string>
     <string name="apps_title">ऐप्स</string>
+    <string name="app_shortcut_not_supported">यह शॉर्टकट केवल लॉन्चर में काम करता है</string>
+    <string name="developer_options_disabled">पहले फ़ोन की सेटिंग में डेवलपर विकल्प चालू करें</string>
+    <string name="battery_saver_charging">चार्जिंग के दौरान बैटरी सेवर काम नहीं करता</string>
+    <string name="not_supported_on_device">यह फ़ोन इसे सपोर्ट नहीं करता</string>
+    <string name="restart_title">फ़ोन रीस्टार्ट करें?</string>
+    <string name="restart_message">खुले ऐप्स में सेव न किया गया काम मिट जाएगा।</string>
+    <string name="shizuku_use">Shizuku इस्तेमाल करें</string>
+    <string name="shizuku_running">Shizuku चालू है</string>
+    <string name="shizuku_not_running">Shizuku बंद है</string>
+    <string name="shizuku_allow">Shizuku को अनुमति दें</string>
+    <string name="shizuku_denied">इस्तेमाल करने के लिए Shizuku ऐप में Quick Ball को अनुमति दें</string>
+    <string name="usb_debugging_off_title">USB डीबगिंग बंद करें?</string>
+    <string name="usb_debugging_off_message">Shizuku भी बंद हो सकता है। इसके बाद आपको फ़ोन की सेटिंग में USB डीबगिंग फिर से चालू करनी पड़ सकती है।</string>
+    <string name="turn_off">बंद करें</string>
     <string name="select_shortcut_description">बदलने के लिए शॉर्टकट पर टैप करें</string>
     <string name="reorder_shortcut_description">क्रम बदलने के लिए हैंडल को खींचें</string>
     <string name="drag_handle_description">पुनः क्रमित करने के लिए खींचें</string>
     <string name="add_shortcut">शॉर्टकट जोड़ें</string>
     <string name="remove_shortcut">शॉर्टकट हटाएं</string>
-    <string name="choose_shortcut_title">शॉर्टकट चुनें</string>
+    <string name="search_hint">खोजें</string>
     <string name="shortcut_limit_description">आप %1$d से %2$d शॉर्टकट रख सकते हैं</string>
     <string name="preview_title">पूर्वावलोकन</string>
 
@@ -144,6 +158,15 @@
     <string name="menu_notification">सूचनाएं</string>
     <string name="menu_quick_settings">त्वरित सेटिंग्स</string>
     <string name="menu_power_dialog">पावर मेनू</string>
+    <string name="menu_location">लोकेशन टॉगल करें</string>
+    <string name="menu_dark_mode">डार्क मोड टॉगल करें</string>
+    <string name="menu_battery_saver">बैटरी सेवर टॉगल करें</string>
+    <string name="menu_data_saver">डेटा सेवर टॉगल करें</string>
+    <string name="menu_nfc">NFC टॉगल करें</string>
+    <string name="menu_extra_dim">एक्स्ट्रा डिम टॉगल करें</string>
+    <string name="menu_restart">रीस्टार्ट करें</string>
+    <string name="menu_developer_options">डेवलपर विकल्प</string>
+    <string name="menu_usb_debugging">USB डीबगिंग</string>
 
     <!-- Color Picker -->
     <string name="choose_color">रंग चुनें</string>
@@ -166,6 +189,7 @@
     <string name="setting_style_title">शैली</string>
     <string name="menu_header_title">मेनू</string>
     <string name="menu_style_title">मेनू की शैली</string>
+    <string name="dial_peek_title">किनारों पर अगले आइटम दिखाएं</string>
     <string name="menu_style_branch">शाखाएँ</string>
     <string name="menu_style_dial">डायल</string>
     <string name="menu_style_blob">ब्लॉब</string>
@@ -198,7 +222,6 @@
     <string name="pill_height_title">ऊंचाई</string>
     <string name="pill_thickness_title">मोटाई</string>
     <string name="pill_touch_width_title">स्पर्श क्षेत्र की चौड़ाई</string>
-    <string name="pill_arc_angle_title">चाप कोण</string>
 
     <!-- Toast -->
     <string name="toast_header_title">पॉप-अप संदेश</string>
@@ -218,6 +241,7 @@
     <string name="swipe_up_title">ऊपर स्वाइप करें</string>
     <string name="swipe_down_title">नीचे स्वाइप करें</string>
     <string name="select_gesture_action_title">कार्रवाई चुनें</string>
+    <string name="gesture_action_none">कोई नहीं</string>
 
     <!-- Haptics -->
     <string name="haptics_header_title">हैप्टिक्स</string>

@@ -22,7 +22,6 @@ import androidx.core.graphics.toColorInt
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withScale
 import io.github.chayanforyou.quickball.domain.AppPreference
-import io.github.chayanforyou.quickball.domain.models.MenuAction
 import io.github.chayanforyou.quickball.domain.models.MenuConnectorStyle
 import io.github.chayanforyou.quickball.domain.models.MenuStyle
 import io.github.chayanforyou.quickball.domain.models.QuickBallMenuItem
@@ -39,7 +38,7 @@ import io.github.chayanforyou.quickball.ui.floating.renderer.PanelRenderer
 import io.github.chayanforyou.quickball.ui.floating.renderer.PieRenderer
 import io.github.chayanforyou.quickball.ui.floating.renderer.createButtonShape
 import io.github.chayanforyou.quickball.utils.DensityUtils
-import io.github.chayanforyou.quickball.utils.getAppIcon
+import io.github.chayanforyou.quickball.utils.getMenuItemIcon
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.min
@@ -106,7 +105,8 @@ class FloatPanelView(
             radius = radius.toFloat(),
             halfFab = halfFab.toFloat(),
             density = resources.displayMetrics.density,
-            maxHalfSpan = maxHalfSpan()
+            maxHalfSpan = maxHalfSpan(),
+            hasPeek = style == MenuStyle.DIAL && prefs.isDialPeekEnabled
         )
 
         MenuStyle.PIE -> DialLayout.computePie(
@@ -304,8 +304,9 @@ class FloatPanelView(
     }
 
     private fun createIconView(item: QuickBallMenuItem) = ImageView(context).apply {
-        if (item.action == MenuAction.LAUNCH_APP && item.packageName != null) {
-            setImageDrawable(context.getAppIcon(item.packageName))
+        val appIcon = context.getMenuItemIcon(item)
+        if (appIcon != null) {
+            setImageDrawable(appIcon)
         } else {
             setImageResource(item.iconRes)
             setColorFilter(prefs.menuIconColor)
@@ -466,7 +467,13 @@ class FloatPanelView(
 
     private fun updateDial(dial: DialLayout) {
         moveDialItems(dial)
-        if (!isCollapsing) itemViews.forEachIndexed { index, view -> view.alpha = restAlpha(index) }
+        if (!isCollapsing) {
+            itemViews.forEachIndexed { index, view ->
+                view.alpha = restAlpha(index)
+                view.scaleX = restScale(index)
+                view.scaleY = restScale(index)
+            }
+        }
         invalidate()
     }
 
@@ -477,6 +484,10 @@ class FloatPanelView(
 
     private fun restAlpha(index: Int): Float {
         return if (dial != null) dial.alpha(dialSlots(dial)[index]) else 1f
+    }
+
+    private fun restScale(index: Int): Float {
+        return if (dial != null) dial.scale(dialSlots(dial)[index]) else 1f
     }
 
     private fun staggerDelays(): List<Long> {
@@ -603,7 +614,7 @@ class FloatPanelView(
                     directionY = offsetY / restDistance,
                     start = connectorStart,
                     end = restEnd,
-                    opacity = itemView.alpha,
+                    opacity = connectorOpacity(index),
                     bend = curveBends.getOrElse(index) { 0f }
                 )
             }
@@ -649,10 +660,15 @@ class FloatPanelView(
                     directionY = restY / restDistance,
                     start = arcRadius,
                     end = restEnd,
-                    opacity = itemView.alpha
+                    opacity = connectorOpacity(index)
                 )
             }
         }
+    }
+
+    private fun connectorOpacity(index: Int): Float {
+        val restOpacity = if (dial != null) dial.connectorAlpha(dialSlots(dial)[index]) else 1f
+        return itemViews[index].alpha * restOpacity
     }
 
     private fun groupOpacity(): Float {
@@ -673,8 +689,8 @@ class FloatPanelView(
             itemView.animate()
                 .translationX(0f)
                 .translationY(0f)
-                .scaleX(1f)
-                .scaleY(1f)
+                .scaleX(restScale(index))
+                .scaleY(restScale(index))
                 .alpha(restAlpha(index))
                 .setDuration(ANIMATION_DURATION)
                 .setStartDelay(delays[index])

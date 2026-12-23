@@ -1,7 +1,9 @@
 package io.github.chayanforyou.quickball.utils
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Point
 import android.graphics.drawable.Drawable
 import android.os.Build
@@ -11,8 +13,10 @@ import android.view.WindowManager
 import android.view.WindowMetrics
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import io.github.chayanforyou.quickball.core.QuickBallService
 import io.github.chayanforyou.quickball.domain.AppPreference
 import io.github.chayanforyou.quickball.domain.models.InstalledApp
+import io.github.chayanforyou.quickball.domain.models.QuickBallMenuItem
 
 /**
  * Get the application icon for a given package name.
@@ -27,6 +31,11 @@ fun Context.getAppIcon(packageName: String): Drawable? {
     } catch (_: PackageManager.NameNotFoundException) {
         ContextCompat.getDrawable(this, android.R.drawable.sym_def_app_icon)
     }
+}
+
+// Null for items that use a built-in icon
+fun Context.getMenuItemIcon(item: QuickBallMenuItem): Drawable? {
+    return item.shortcutIcon?.let { decodeIcon(it) } ?: item.packageName?.let { getAppIcon(it) }
 }
 
 /**
@@ -114,4 +123,11 @@ fun WindowManager.getScreenSize(): Pair<Int, Int> {
  */
 fun Int.safeCoerceIn(min: Int, max: Int): Int {
     return coerceIn(min, maxOf(min, max))
+}
+
+val Context.isNightMode: Boolean
+    get() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+fun Context.controlQuickBallService(action: String) {
+    startService(Intent(this, QuickBallService::class.java).setAction(action))
 }

@@ -15,8 +15,8 @@
     <string name="accessibility_service_description">Servizio QuickBall che fornisce una sfera fluttuante sullo schermo per un accesso rapido alle funzionalità.</string>
 
     <!-- Home Fragment -->
-    <string name="home_title">Quick ball</string>
-    <string name="enable_quick_ball">Attiva Quick ball</string>
+    <string name="home_title">Quick Ball</string>
+    <string name="enable_quick_ball">Attiva Quick Ball</string>
     <string name="settings_label">Impostazioni</string>
 
     <!-- Setup Card -->
@@ -47,7 +47,7 @@
 
     <!-- Hide Automatically -->
     <string name="hide_automatically_title">Nascondi automaticamente</string>
-    <string name="hide_automatically_description">Nascondi Quick ball nelle app selezionate.</string>
+    <string name="hide_automatically_description">Nascondi Quick Ball nelle app selezionate.</string>
 
     <!-- Advanced Settings -->
     <string name="advanced_settings_title">Impostazioni avanzate</string>
@@ -93,14 +93,28 @@
     <string name="system_settings_title">Modifica impostazioni di sistema</string>
 
     <!-- Select Shortcut Fragment -->
-    <string name="quick_settings_title">Impostazioni rapide</string>
+    <string name="actions_title">Azioni</string>
     <string name="apps_title">App</string>
+    <string name="app_shortcut_not_supported">Questa scorciatoia funziona solo in un launcher</string>
+    <string name="developer_options_disabled">Attiva prima le Opzioni sviluppatore nelle impostazioni del telefono</string>
+    <string name="battery_saver_charging">Il risparmio energetico non funziona durante la ricarica</string>
+    <string name="not_supported_on_device">Questo telefono non lo supporta</string>
+    <string name="restart_title">Riavviare il telefono?</string>
+    <string name="restart_message">Il lavoro non salvato nelle app aperte andrà perso.</string>
+    <string name="shizuku_use">Usa Shizuku</string>
+    <string name="shizuku_running">Shizuku attivo</string>
+    <string name="shizuku_not_running">Shizuku non attivo</string>
+    <string name="shizuku_allow">Consenti Shizuku</string>
+    <string name="shizuku_denied">Consenti Quick Ball nell\'app Shizuku per usarlo</string>
+    <string name="usb_debugging_off_title">Disattivare il debug USB?</string>
+    <string name="usb_debugging_off_message">Anche Shizuku potrebbe arrestarsi. Potresti dover riattivare il debug USB nelle impostazioni del telefono.</string>
+    <string name="turn_off">Disattiva</string>
     <string name="select_shortcut_description">Tocca una scorciatoia per cambiarla</string>
     <string name="reorder_shortcut_description">Trascina la maniglia per riordinare</string>
     <string name="drag_handle_description">Trascina per riordinare</string>
     <string name="add_shortcut">Aggiungi scorciatoia</string>
     <string name="remove_shortcut">Rimuovi scorciatoia</string>
-    <string name="choose_shortcut_title">Scegli scorciatoia</string>
+    <string name="search_hint">Cerca</string>
     <string name="shortcut_limit_description">Puoi avere da %1$d a %2$d scorciatoie</string>
     <string name="preview_title">Anteprima</string>
 
@@ -144,6 +158,15 @@
     <string name="menu_notification">Notifica</string>
     <string name="menu_quick_settings">Impostazioni rapide</string>
     <string name="menu_power_dialog">Menu di spegnimento</string>
+    <string name="menu_location">Alterna posizione</string>
+    <string name="menu_dark_mode">Alterna modalità scura</string>
+    <string name="menu_battery_saver">Alterna risparmio energetico</string>
+    <string name="menu_data_saver">Alterna risparmio dati</string>
+    <string name="menu_nfc">Alterna NFC</string>
+    <string name="menu_extra_dim">Alterna attenuazione extra</string>
+    <string name="menu_restart">Riavvia</string>
+    <string name="menu_developer_options">Opzioni sviluppatore</string>
+    <string name="menu_usb_debugging">Debug USB</string>
 
     <!-- Color Picker -->
     <string name="choose_color">Scegli colore</string>
@@ -166,6 +189,7 @@
     <string name="setting_style_title">Stile</string>
     <string name="menu_header_title">Menu</string>
     <string name="menu_style_title">Stile del menu</string>
+    <string name="dial_peek_title">Mostra gli elementi successivi ai bordi</string>
     <string name="menu_style_branch">Rami</string>
     <string name="menu_style_dial">Disco</string>
     <string name="menu_style_blob">Fluido</string>
@@ -198,7 +222,6 @@
     <string name="pill_height_title">Altezza</string>
     <string name="pill_thickness_title">Spessore</string>
     <string name="pill_touch_width_title">Larghezza area tattile</string>
-    <string name="pill_arc_angle_title">Angolo arco</string>
 
     <!-- Toast -->
     <string name="toast_header_title">Messaggio pop-up</string>
@@ -218,6 +241,7 @@
     <string name="swipe_up_title">Scorri verso l\'alto</string>
     <string name="swipe_down_title">Scorri verso il basso</string>
     <string name="select_gesture_action_title">Seleziona azione</string>
+    <string name="gesture_action_none">Nessuna</string>
 
     <!-- Haptics -->
     <string name="haptics_header_title">Feedback aptico</string>

@@ -1,0 +1,6 @@
+- Add app shortcuts to the menu, with a new tabbed picker and search
+- Shizuku support to switch Wi-Fi, Bluetooth, mobile data and more in one tap
+- New actions: Dark mode, Location, NFC, Battery saver, Data saver, Extra dim, Restart, Developer options and USB debugging
+- Gestures can be turned off with None
+- Dial menu can show the next items at the edges
+- New icons and small fixes

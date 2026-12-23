@@ -91,20 +91,8 @@ class MenuItemDeserializationTest {
     }
 
     @Test
-    fun testLegacySilentToggleDeserializesToDndToggle() {
-        val legacyJson = """
-            [
-                {
-                    "action": "SILENT_TOGGLE"
-                }
-            ]
-        """.trimIndent()
-
-        val items: List<QuickBallMenuItem>? = gson.fromJson(legacyJson, menuItemListType)
-        assertNotNull(items)
-        assertEquals(1, items!!.size)
-        assertEquals(MenuAction.DND_TOGGLE, items[0].action)
-        assertEquals(MenuAction.DND_TOGGLE, MenuAction.fromName("SILENT_TOGGLE"))
+    fun testNoneIsOnlyForGestures() {
+        assertEquals(MenuAction.NONE, MenuAction.fromName("NONE"))
+        assertEquals(null, QuickBallMenuItem.getMenuItemByAction(MenuAction.NONE))
     }
 }
-

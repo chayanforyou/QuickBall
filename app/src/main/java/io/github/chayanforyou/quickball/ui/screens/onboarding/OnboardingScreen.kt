@@ -39,6 +39,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.chayanforyou.quickball.R
+import io.github.chayanforyou.quickball.ui.components.rememberAccessibilityRequest
+import io.github.chayanforyou.quickball.ui.components.rememberSystemSettingsRequest
 import io.github.chayanforyou.quickball.ui.screens.onboarding.components.PermissionCard
 import io.github.chayanforyou.quickball.utils.PermissionUtils
 
@@ -113,8 +115,8 @@ fun OnboardingScreen(
                     PermissionsPageContent(
                         isAccessibilityGranted = isAccessibilityGranted,
                         canWriteSettings = canWriteSettings,
-                        onGrantAccessibility = { PermissionUtils.openAccessibilitySettings(context) },
-                        onGrantSystemSettings = { PermissionUtils.openSystemSettingsPermission(context) },
+                        onGrantAccessibility = rememberAccessibilityRequest(),
+                        onGrantSystemSettings = rememberSystemSettingsRequest(),
                         onBack = { currentPage = 0 },
                         onStartUsing = onOnboardingComplete
                     )

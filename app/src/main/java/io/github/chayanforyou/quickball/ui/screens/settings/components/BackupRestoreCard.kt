@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,9 +29,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.chayanforyou.quickball.R
 import io.github.chayanforyou.quickball.domain.models.BackupConfig
+import io.github.chayanforyou.quickball.ui.components.AppCard
 import io.github.chayanforyou.quickball.ui.components.rememberDocumentOpener
 import io.github.chayanforyou.quickball.ui.components.rememberDocumentSaver
-import io.github.chayanforyou.quickball.ui.theme.AppCardDefaults
 import io.github.chayanforyou.quickball.ui.viewmodels.QuickBallViewModel
 import io.github.chayanforyou.quickball.utils.LanguageUtils
 import java.text.SimpleDateFormat
@@ -91,11 +89,7 @@ fun BackupRestoreCard(
         }
     }
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = AppCardDefaults.cardColors()
-    ) {
+    AppCard(modifier = modifier) {
         BackupActionRow(
             icon = Icons.Outlined.FileUpload,
             title = stringResource(R.string.backup_title),

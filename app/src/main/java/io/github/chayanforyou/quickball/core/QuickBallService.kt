@@ -396,6 +396,7 @@ class QuickBallService : AccessibilityService() {
 
     private fun executeGestureAction(actionName: String) {
         if (!prefs.isGestureEnabled) return
+        if (actionName == MenuAction.NONE.name) return
         performHapticFeedback()
         val action = MenuAction.fromName(actionName) ?: return
         if (action == MenuAction.OPEN_MENU) {

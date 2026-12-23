@@ -19,22 +19,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,15 +51,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.chayanforyou.quickball.R
 import io.github.chayanforyou.quickball.domain.AppDefaults
-import io.github.chayanforyou.quickball.domain.models.MenuAction
 import io.github.chayanforyou.quickball.domain.models.QuickBallMenuItem
+import io.github.chayanforyou.quickball.ui.components.AppCard
+import io.github.chayanforyou.quickball.ui.components.AppTopBar
 import io.github.chayanforyou.quickball.ui.screens.shortcut.components.DraggableItem
 import io.github.chayanforyou.quickball.ui.screens.shortcut.components.MenuPreview
 import io.github.chayanforyou.quickball.ui.screens.shortcut.components.draggableContainer
 import io.github.chayanforyou.quickball.ui.screens.shortcut.components.rememberDragDropState
-import io.github.chayanforyou.quickball.ui.theme.AppCardDefaults
 import io.github.chayanforyou.quickball.ui.viewmodels.QuickBallViewModel
-import io.github.chayanforyou.quickball.utils.getAppIcon
+import io.github.chayanforyou.quickball.utils.getMenuItemIcon
 
 // Fixed row height, so the list can size itself inside the scrolling page
 private val ShortcutRowHeight = 52.dp
@@ -70,7 +68,6 @@ private val ListVerticalPadding = 8.dp
 // Width of the strip at the start of a row that starts a reorder drag
 private val DragHandleWidth = 56.dp
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShortcutMenuScreen(
     onNavigateToSelection: (targetIndex: Int) -> Unit,
@@ -100,24 +97,10 @@ fun ShortcutMenuScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.shortcuts_title),
-                        fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.menu_back)
-                        )
-                    }
-                },
+            AppTopBar(
+                title = stringResource(R.string.shortcuts_title),
+                onNavigateBack = onNavigateBack,
                 actions = {
-                    // Current count out of the allowed maximum
                     Text(
                         text = "${menuItems.size}/${AppDefaults.MENU_ITEMS_MAX}",
                         style = MaterialTheme.typography.bodyMedium,
@@ -139,11 +122,7 @@ fun ShortcutMenuScreen(
             // Preview Header & Card
             // SectionHeader(title = stringResource(R.string.preview_title))
 
-            // Card(
-            //     modifier = Modifier.fillMaxWidth(),
-            //     shape = RoundedCornerShape(16.dp),
-            //     colors = AppCardDefaults.cardColors()
-            // ) {
+            // AppCard {
             //     MenuPreview(
             //         items = menuItems,
             //         uiState = uiState,
@@ -152,11 +131,7 @@ fun ShortcutMenuScreen(
             // }
 
             // Shortcuts Card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = AppCardDefaults.cardColors()
-            ) {
+            AppCard {
                 val handleWidthPx = with(LocalDensity.current) { DragHandleWidth.toPx() }
 
                 LazyColumn(
@@ -175,7 +150,7 @@ fun ShortcutMenuScreen(
                 ) {
                     itemsIndexed(
                         items = menuItems,
-                        key = { _, item -> item.packageName ?: item.action.name }
+                        key = { _, item -> item.key }
                     ) { index, item ->
                         DraggableItem(
                             dragDropState = dragDropState,
@@ -303,13 +278,13 @@ private fun ShortcutItemRow(
 
         Spacer(modifier = Modifier.width(16.dp))
 
-        val appIcon = if (item.action == MenuAction.LAUNCH_APP && item.packageName != null) {
-            context.getAppIcon(item.packageName)
-        } else null
+        val appIcon = remember(item) {
+            context.getMenuItemIcon(item)?.toBitmap()?.asImageBitmap()
+        }
 
         if (appIcon != null) {
             Image(
-                bitmap = appIcon.toBitmap().asImageBitmap(),
+                bitmap = appIcon,
                 contentDescription = item.getTitle(context),
                 modifier = Modifier.size(24.dp)
             )
@@ -337,6 +312,7 @@ private fun ShortcutItemRow(
             Icon(
                 imageVector = Icons.Outlined.RemoveCircleOutline,
                 contentDescription = stringResource(R.string.remove_shortcut),
+                modifier = Modifier.size(20.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(
                     alpha = if (canRemove) 0.6f else 0.2f
                 )

@@ -7,7 +7,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.layout
 import kotlin.math.roundToInt
 
-private const val SWITCH_SCALE = 0.8f
+const val SWITCH_SCALE = 0.8f
 
 /**
  * Material switch drawn smaller than the default, taking only the space of its scaled size.

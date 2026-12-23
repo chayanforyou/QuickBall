@@ -1,10 +1,7 @@
 package io.github.chayanforyou.quickball.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
 val Shapes = Shapes(
@@ -14,11 +11,3 @@ val Shapes = Shapes(
     large = RoundedCornerShape(24.dp),
     extraLarge = RoundedCornerShape(28.dp)
 )
-
-object AppCardDefaults {
-
-    @Composable
-    fun cardColors() = CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainer
-    )
-}

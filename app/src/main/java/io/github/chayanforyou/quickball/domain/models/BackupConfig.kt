@@ -1,7 +1,6 @@
 package io.github.chayanforyou.quickball.domain.models
 
 data class BackupConfig(
-    // No defaults, or files without these fields would pass as valid backups
     val format: String?,
     val version: Int?,
     val language: String? = null,
@@ -16,7 +15,9 @@ data class BackupConfig(
     data class Shortcut(
         val action: String? = null,
         val packageName: String? = null,
-        val appTitle: String? = null
+        val appTitle: String? = null,
+        val intent: String? = null,
+        val icon: String? = null
     )
 
     data class Gestures(
@@ -62,7 +63,9 @@ data class BackupConfig(
             if (shortcut?.packageName != null) {
                 QuickBallMenuItem.createAppMenuItem(
                     appName = shortcut.appTitle ?: shortcut.packageName,
-                    packageName = shortcut.packageName
+                    packageName = shortcut.packageName,
+                    shortcutIntent = shortcut.intent,
+                    shortcutIcon = shortcut.icon
                 )
             } else {
                 MenuAction.fromName(shortcut?.action)?.let { QuickBallMenuItem.getMenuItemByAction(it) }

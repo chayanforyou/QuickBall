@@ -15,8 +15,8 @@
     <string name="accessibility_service_description">QuickBall-Dienst, der eine schwebende Kugel auf Ihrem Bildschirm für schnellen Zugriff auf Funktionen bereitstellt.</string>
 
     <!-- Home Fragment -->
-    <string name="home_title">Quick ball</string>
-    <string name="enable_quick_ball">Quick ball aktivieren</string>
+    <string name="home_title">Quick Ball</string>
+    <string name="enable_quick_ball">Quick Ball aktivieren</string>
     <string name="settings_label">Einstellungen</string>
 
     <!-- Setup Card -->
@@ -47,7 +47,7 @@
 
     <!-- Hide Automatically -->
     <string name="hide_automatically_title">Automatisch ausblenden</string>
-    <string name="hide_automatically_description">Quick ball in ausgewählten Apps ausblenden.</string>
+    <string name="hide_automatically_description">Quick Ball in ausgewählten Apps ausblenden.</string>
 
     <!-- Advanced Settings -->
     <string name="advanced_settings_title">Erweiterte Einstellungen</string>
@@ -93,14 +93,28 @@
     <string name="system_settings_title">Systemeinstellungen ändern</string>
 
     <!-- Select Shortcut Fragment -->
-    <string name="quick_settings_title">Schnelleinstellungen</string>
+    <string name="actions_title">Aktionen</string>
     <string name="apps_title">Apps</string>
+    <string name="app_shortcut_not_supported">Diese Verknüpfung funktioniert nur in einem Launcher</string>
+    <string name="developer_options_disabled">Aktiviere zuerst die Entwickleroptionen in den Telefoneinstellungen</string>
+    <string name="battery_saver_charging">Der Energiesparmodus funktioniert nicht beim Laden</string>
+    <string name="not_supported_on_device">Dieses Telefon unterstützt das nicht</string>
+    <string name="restart_title">Telefon neu starten?</string>
+    <string name="restart_message">Nicht gespeicherte Daten in offenen Apps gehen verloren.</string>
+    <string name="shizuku_use">Shizuku verwenden</string>
+    <string name="shizuku_running">Shizuku läuft</string>
+    <string name="shizuku_not_running">Shizuku läuft nicht</string>
+    <string name="shizuku_allow">Shizuku erlauben</string>
+    <string name="shizuku_denied">Erlaube Quick Ball in der Shizuku-App, um es zu verwenden</string>
+    <string name="usb_debugging_off_title">USB-Debugging ausschalten?</string>
+    <string name="usb_debugging_off_message">Shizuku wird dann möglicherweise auch beendet. Du musst USB-Debugging danach eventuell in den Telefoneinstellungen wieder einschalten.</string>
+    <string name="turn_off">Ausschalten</string>
     <string name="select_shortcut_description">Tippen Sie auf eine Verknüpfung, um sie zu ändern</string>
     <string name="reorder_shortcut_description">Ziehen Sie am Griff, um die Reihenfolge zu ändern</string>
     <string name="drag_handle_description">Zum Neuordnen ziehen</string>
     <string name="add_shortcut">Verknüpfung hinzufügen</string>
     <string name="remove_shortcut">Verknüpfung entfernen</string>
-    <string name="choose_shortcut_title">Verknüpfung auswählen</string>
+    <string name="search_hint">Suchen</string>
     <string name="shortcut_limit_description">Sie können %1$d bis %2$d Verknüpfungen haben</string>
     <string name="preview_title">Vorschau</string>
 
@@ -144,6 +158,15 @@
     <string name="menu_notification">Benachrichtigung</string>
     <string name="menu_quick_settings">Schnelleinstellungen</string>
     <string name="menu_power_dialog">Ein-/Aus-Menü</string>
+    <string name="menu_location">Standort umschalten</string>
+    <string name="menu_dark_mode">Dunkelmodus umschalten</string>
+    <string name="menu_battery_saver">Energiesparmodus umschalten</string>
+    <string name="menu_data_saver">Datensparmodus umschalten</string>
+    <string name="menu_nfc">NFC umschalten</string>
+    <string name="menu_extra_dim">Extra dunkel umschalten</string>
+    <string name="menu_restart">Neu starten</string>
+    <string name="menu_developer_options">Entwickleroptionen</string>
+    <string name="menu_usb_debugging">USB-Debugging</string>
 
     <!-- Color Picker -->
     <string name="choose_color">Farbe wählen</string>
@@ -166,6 +189,7 @@
     <string name="setting_style_title">Stil</string>
     <string name="menu_header_title">Menü</string>
     <string name="menu_style_title">Menüstil</string>
+    <string name="dial_peek_title">Nächste Elemente am Rand zeigen</string>
     <string name="menu_style_branch">Zweige</string>
     <string name="menu_style_dial">Wählscheibe</string>
     <string name="menu_style_blob">Fließend</string>
@@ -198,7 +222,6 @@
     <string name="pill_height_title">Höhe</string>
     <string name="pill_thickness_title">Dicke</string>
     <string name="pill_touch_width_title">Touch-Bereichsbreite</string>
-    <string name="pill_arc_angle_title">Bogenwinkel</string>
 
     <!-- Toast -->
     <string name="toast_header_title">Pop-up-Meldung</string>
@@ -218,6 +241,7 @@
     <string name="swipe_up_title">Nach oben wischen</string>
     <string name="swipe_down_title">Nach unten wischen</string>
     <string name="select_gesture_action_title">Aktion auswählen</string>
+    <string name="gesture_action_none">Keine</string>
 
     <!-- Haptics -->
     <string name="haptics_header_title">Haptik</string>
