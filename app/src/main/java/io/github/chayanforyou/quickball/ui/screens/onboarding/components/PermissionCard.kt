@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -27,7 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.chayanforyou.quickball.R
-import io.github.chayanforyou.quickball.ui.theme.AppCardDefaults
+import io.github.chayanforyou.quickball.ui.components.AppCard
 
 @Composable
 fun PermissionCard(
@@ -37,11 +36,7 @@ fun PermissionCard(
     onGrantClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = AppCardDefaults.cardColors()
-    ) {
+    AppCard(modifier = modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

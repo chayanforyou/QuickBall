@@ -15,12 +15,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +25,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,14 +45,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.chayanforyou.quickball.R
 import io.github.chayanforyou.quickball.domain.models.InstalledApp
+import io.github.chayanforyou.quickball.ui.components.AppCard
 import io.github.chayanforyou.quickball.ui.components.AppSwitch
-import io.github.chayanforyou.quickball.ui.theme.AppCardDefaults
+import io.github.chayanforyou.quickball.ui.components.AppTopBar
 import io.github.chayanforyou.quickball.ui.viewmodels.QuickBallViewModel
 import io.github.chayanforyou.quickball.utils.loadInstalledApps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AutoHideSettingsScreen(
     onNavigateBack: () -> Unit,
@@ -103,22 +99,10 @@ fun AutoHideSettingsScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.hide_automatically_title),
-                        fontWeight = FontWeight.Normal,
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.menu_back)
-                        )
-                    }
-                },
+            AppTopBar(
+                title = stringResource(R.string.hide_automatically_title),
+                onNavigateBack = onNavigateBack,
+                titleWeight = FontWeight.Normal,
                 actions = {
                     Switch(
                         checked = isAllSelected,
@@ -167,12 +151,9 @@ fun AutoHideSettingsScreen(
                     CircularProgressIndicator()
                 }
             } else {
-                Card(
+                AppCard(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = AppCardDefaults.cardColors()
+                        .weight(1f)
                 ) {
                     Column(
                         modifier = Modifier

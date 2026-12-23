@@ -68,4 +68,25 @@ class BackupConfigTest {
         assertEquals("com.whatsapp", items[1].packageName)
         assertEquals("WhatsApp", items[1].appTitle)
     }
+
+    @Test
+    fun appShortcutKeepsItsIntentAndIcon() {
+        val shortcut = BackupConfig.Shortcut("LAUNCH_APP", "com.maps", "Home", "intent:#Intent;end", "aWNvbg==")
+        val config = BackupConfig(BackupConfig.FORMAT, BackupConfig.VERSION, shortcuts = listOf(shortcut))
+        val item = BackupConfig.fromJson(config.toJson())!!.menuItems()!!.single()
+
+        assertEquals("intent:#Intent;end", item.shortcutIntent)
+        assertEquals("aWNvbg==", item.shortcutIcon)
+        assertEquals("Home", item.appTitle)
+    }
+
+    @Test
+    fun appAndItsShortcutsHaveDifferentKeys() {
+        val app = QuickBallMenuItem.createAppMenuItem("Maps", "com.maps")
+        val shortcut = QuickBallMenuItem.createAppMenuItem("Home", "com.maps", shortcutIntent = "intent:#Intent;end")
+
+        assertEquals("com.maps", app.key)
+        assertEquals("intent:#Intent;end", shortcut.key)
+        assertEquals("HOME", QuickBallMenuItem(MenuAction.HOME).key)
+    }
 }

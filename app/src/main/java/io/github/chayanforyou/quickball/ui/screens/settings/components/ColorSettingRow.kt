@@ -16,6 +16,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -29,11 +33,13 @@ import io.github.chayanforyou.quickball.R
 fun ColorSettingRow(
     title: String,
     color: Int,
+    onColorChange: (Int) -> Unit,
     onReset: () -> Unit,
-    onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
+    var showDialog by remember { mutableStateOf(false) }
+
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -44,7 +50,7 @@ fun ColorSettingRow(
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier
                 .weight(1f)
-                .clickable(enabled = enabled) { onClick() }
+                .clickable(enabled = enabled) { showDialog = true }
         )
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -69,8 +75,19 @@ fun ColorSettingRow(
                     .clip(CircleShape)
                     .background(Color(color))
                     .border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                    .clickable(enabled = enabled) { onClick() }
+                    .clickable(enabled = enabled) { showDialog = true }
             )
         }
+    }
+
+    if (showDialog) {
+        ColorPickerDialog(
+            initialColor = color,
+            onDismissRequest = { showDialog = false },
+            onColorSelected = {
+                onColorChange(it)
+                showDialog = false
+            }
+        )
     }
 }

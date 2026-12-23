@@ -5,7 +5,6 @@ enum class Screen {
     Home,
     ShortcutMenu,
     SelectShortcut,
-    SelectApps,
     AutoHideSettings,
     GestureSettings,
     AdvancedSettings

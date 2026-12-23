@@ -23,7 +23,6 @@ object BatteryPermissionHelper {
 
     /* HUAWEI */
     private val BRAND_HUAWEI = "huawei"
-    private val PACKAGE_HUAWEI_MAIN = "com.huawei.systemmanager"
     private val PACKAGE_HUAWEI_ACTION = "huawei.intent.action.HSM_PROTECTED_APPS"
 
     /* LETV */
@@ -71,21 +70,6 @@ object BatteryPermissionHelper {
     private val BRAND_ZTE = "zte"
     private val PACKAGE_ZTE_MAIN = "com.zte.heartyservice"
     private val PACKAGE_ZTE_COMPONENT = "com.zte.heartyservice.setting.ClearAppSettingsActivity"
-
-    private val PACKAGES_TO_CHECK_FOR_PERMISSION = listOf(
-        PACKAGE_HTC_MAIN,
-        PACKAGE_HUAWEI_MAIN,
-        PACKAGE_LETV_MAIN,
-        PACKAGE_MEIZU_MAIN,
-        PACKAGE_OPPO_MAIN,
-        PACKAGE_VIVO_MAIN,
-        PACKAGE_VIVO_FALLBACK,
-        PACKAGE_SAMSUNG_MAIN,
-        PACKAGE_SAMSUNG_FALLBACK,
-        PACKAGE_XIAOMI_MAIN,
-        PACKAGE_XIAOMI_FALLBACK,
-        PACKAGE_ZTE_MAIN
-    )
 
     private val Context.applicationName: String
         get() {
@@ -221,41 +205,6 @@ object BatteryPermissionHelper {
         else false
     }
 
-    /**
-     * Checks whether the autostart permission is present in the manufacturer and supported by the
-     * helper
-     *
-     * @param context
-     * @param onlyIfSupported if true, the method will only return true if the screen is supported by
-     *   the helper. If false, the method will return true as long as the permission exist even if the
-     *   screen is not supported by the helper.
-     * @return true if autostart permission is present in the manufacturer and supported by the
-     *   helper, false otherwise
-     */
-    @SuppressLint("QueryPermissionsNeeded")
-    fun isBatterySaverPermissionAvailable(
-        context: Context,
-        onlyIfSupported: Boolean = false
-    ): Boolean {
-        val pm = context.packageManager
-        val packages = pm.getInstalledApplications(0)
-
-        // Check OEM packages
-        for (packageInfo in packages) {
-            if (PACKAGES_TO_CHECK_FOR_PERMISSION.contains(packageInfo.packageName) &&
-                (!onlyIfSupported || getPermission(context, open = false)))
-                return true
-        }
-
-        // Fallback: check doze mode for unknown/default brands
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-            return !powerManager.isIgnoringBatteryOptimizations(context.packageName)
-        }
-
-        return false
-    }
-
     private fun getActionDozeMode(context: Context, newTask: Boolean): Intent? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -359,25 +308,6 @@ object BatteryPermissionHelper {
                     null -> putExtra(key, null as String?)
                 }
             }
-        }
-    }
-
-    /**
-     * Generates an intent with the passed action
-     *
-     * @param intentAction
-     * @param newTask
-     * @return the intent generated
-     */
-    private fun getIntentFromActionWithExtras(
-        intentAction: String,
-        newTask: Boolean,
-        extras: Map<String, String>
-    ): Intent {
-        return Intent().apply {
-            action = intentAction
-            if (newTask) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            extras.forEach { entry -> this@apply.putExtra(entry.key, entry.value) }
         }
     }
 

@@ -23,14 +23,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import io.github.chayanforyou.quickball.R
-import io.github.chayanforyou.quickball.domain.models.MenuAction
 import io.github.chayanforyou.quickball.domain.models.MenuConnectorStyle
 import io.github.chayanforyou.quickball.domain.models.QuickBallMenuItem
 import io.github.chayanforyou.quickball.ui.components.drawConnectors
-import io.github.chayanforyou.quickball.ui.floating.layout.FanLayout
 import io.github.chayanforyou.quickball.ui.floating.FloatTouchView
+import io.github.chayanforyou.quickball.ui.floating.layout.FanLayout
 import io.github.chayanforyou.quickball.ui.viewmodels.QuickBallUiState
-import io.github.chayanforyou.quickball.utils.getAppIcon
+import io.github.chayanforyou.quickball.utils.getMenuItemIcon
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -108,11 +107,9 @@ fun MenuPreview(
                     contentAlignment = Alignment.Center
                 ) {
                     val iconModifier = Modifier.size((uiState.menuIconSize * scale).dp)
-                    val appIcon = if (item.action == MenuAction.LAUNCH_APP && item.packageName != null) {
-                        remember(item.packageName) {
-                            context.getAppIcon(item.packageName)?.toBitmap()?.asImageBitmap()
-                        }
-                    } else null
+                    val appIcon = remember(item) {
+                        context.getMenuItemIcon(item)?.toBitmap()?.asImageBitmap()
+                    }
 
                     if (appIcon != null) {
                         Image(bitmap = appIcon, contentDescription = null, modifier = iconModifier)

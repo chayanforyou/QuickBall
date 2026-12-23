@@ -1,6 +1,5 @@
 package io.github.chayanforyou.quickball.ui.screens.home
 
-import android.content.Context
 import android.content.Intent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
@@ -64,22 +63,28 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.chayanforyou.quickball.BuildConfig
 import io.github.chayanforyou.quickball.R
 import io.github.chayanforyou.quickball.core.QuickBallService
+import io.github.chayanforyou.quickball.shizuku.ShizukuShell
+import io.github.chayanforyou.quickball.ui.components.AppCard
 import io.github.chayanforyou.quickball.ui.components.AppSwitch
+import io.github.chayanforyou.quickball.ui.components.SettingsCard
+import io.github.chayanforyou.quickball.ui.components.rememberAccessibilityRequest
 import io.github.chayanforyou.quickball.ui.screens.home.components.AppRatingDialog
+import io.github.chayanforyou.quickball.ui.screens.home.components.BatteryButton
 import io.github.chayanforyou.quickball.ui.screens.home.components.DokiBottomSheet
 import io.github.chayanforyou.quickball.ui.screens.home.components.LanguageSelectionBottomSheet
 import io.github.chayanforyou.quickball.ui.screens.home.components.SettingNavigationRow
 import io.github.chayanforyou.quickball.ui.screens.home.components.SettingSwitchRow
+import io.github.chayanforyou.quickball.ui.screens.home.components.ShizukuChip
 import io.github.chayanforyou.quickball.ui.screens.home.components.SupportBottomSheet
-import io.github.chayanforyou.quickball.ui.theme.AppCardDefaults
+import io.github.chayanforyou.quickball.ui.screens.home.components.SupportPromptDialog
 import io.github.chayanforyou.quickball.ui.theme.CookieFontFamily
 import io.github.chayanforyou.quickball.ui.viewmodels.QuickBallViewModel
 import io.github.chayanforyou.quickball.utils.AppRater
 import io.github.chayanforyou.quickball.utils.PermissionUtils
+import io.github.chayanforyou.quickball.utils.SupportPrompter
+import io.github.chayanforyou.quickball.utils.controlQuickBallService
 import kotlin.math.PI
 import kotlin.math.sin
-import io.github.chayanforyou.quickball.utils.SupportPrompter
-import io.github.chayanforyou.quickball.ui.screens.home.components.SupportPromptDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -180,7 +185,7 @@ fun HomeScreen(
         } else {
             QuickBallService.ACTION_DISABLE
         }
-        controlQuickBallService(context, action)
+        context.controlQuickBallService(action)
     }
 
     DisposableEffect(lifecycleOwner) {
@@ -199,37 +204,45 @@ fun HomeScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
+                modifier = Modifier.padding(bottom = 8.dp),
                 title = {
-                    Text(
-                        text = stringResource(R.string.home_title),
-                        fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.titleLarge
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = stringResource(R.string.home_title),
+                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleLarge.copy(lineHeight = 24.sp)
+                        )
+                        if (ShizukuShell.isSupported) {
+                            ShizukuChip(
+                                enabled = uiState.isShizukuEnabled,
+                                onEnabledChange = { viewModel.setShizukuEnabled(it) }
+                            )
+                        }
+                    }
                 },
                 actions = {
-                    IconButton(onClick = { showLanguageSheet = true }) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_language),
-                            contentDescription = stringResource(R.string.language_title)
-                        )
-                    }
-                    IconButton(onClick = { showDokiSheet = true }) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_battery_restriction),
-                            contentDescription = stringResource(R.string.remove_battery_restriction)
-                        )
-                    }
-                    IconButton(onClick = {
-                        val intent = Intent(
-                            Intent.ACTION_VIEW,
-                            "https://github.com/chayanforyou/QuickBall".toUri()
-                        )
-                        context.startActivity(intent)
-                    }) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_github),
-                            contentDescription = stringResource(R.string.github_repository)
-                        )
+                    Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
+                        IconButton(onClick = { showLanguageSheet = true }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_language),
+                                contentDescription = stringResource(R.string.language_title),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        BatteryButton(onClick = { showDokiSheet = true })
+                        IconButton(onClick = {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                "https://github.com/chayanforyou/QuickBall".toUri()
+                            )
+                            context.startActivity(intent)
+                        }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_github),
+                                contentDescription = stringResource(R.string.github_repository),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
             )
@@ -241,11 +254,7 @@ fun HomeScreen(
                     .navigationBarsPadding()
                     .padding(horizontal = 16.dp)
             ) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = AppCardDefaults.cardColors()
-                ) {
+                AppCard {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -324,16 +333,12 @@ fun HomeScreen(
             // Accessibility Setup Card (shown at top if accessibility is OFF)
             if (!isAccessibilityGranted) {
                 AccessibilitySetupCard(
-                    onOpenSettingsClick = { PermissionUtils.openAccessibilitySettings(context) }
+                    onOpenSettingsClick = rememberAccessibilityRequest()
                 )
             }
 
             // Main Service Toggle Card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                colors = AppCardDefaults.cardColors()
-            ) {
+            AppCard(shape = RoundedCornerShape(24.dp)) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -351,8 +356,7 @@ fun HomeScreen(
                         enabled = isAccessibilityGranted,
                         onCheckedChange = { checked ->
                             viewModel.setQuickBallEnabled(checked)
-                            controlQuickBallService(
-                                context,
+                            context.controlQuickBallService(
                                 if (checked) QuickBallService.ACTION_ENABLE else QuickBallService.ACTION_DISABLE
                             )
                         }
@@ -369,77 +373,63 @@ fun HomeScreen(
             )
 
             // Settings Card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = AppCardDefaults.cardColors()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    SettingNavigationRow(
-                        title = stringResource(R.string.shortcuts_title),
-                        subtitle = stringResource(R.string.shortcuts_description),
-                        onClick = onNavigateToShortcuts
-                    )
+            SettingsCard {
+                SettingNavigationRow(
+                    title = stringResource(R.string.shortcuts_title),
+                    subtitle = stringResource(R.string.shortcuts_description),
+                    onClick = onNavigateToShortcuts
+                )
 
-                    SettingNavigationRow(
-                        title = stringResource(R.string.gestures_haptics_title),
-                        subtitle = stringResource(R.string.gestures_description),
-                        onClick = onNavigateToGestures
-                    )
+                SettingNavigationRow(
+                    title = stringResource(R.string.gestures_haptics_title),
+                    subtitle = stringResource(R.string.gestures_description),
+                    onClick = onNavigateToGestures
+                )
 
-                    SettingNavigationRow(
-                        title = stringResource(R.string.hide_automatically_title),
-                        subtitle = stringResource(R.string.hide_automatically_description),
-                        onClick = onNavigateToAutoHide
-                    )
+                SettingNavigationRow(
+                    title = stringResource(R.string.hide_automatically_title),
+                    subtitle = stringResource(R.string.hide_automatically_description),
+                    onClick = onNavigateToAutoHide
+                )
 
-                    SettingSwitchRow(
-                        title = stringResource(R.string.lock_ball_position_title),
-                        checked = lockBallPosition,
-                        onCheckedChange = { checked ->
-                            viewModel.setLockBallPosition(checked)
-                        }
-                    )
+                SettingSwitchRow(
+                    title = stringResource(R.string.lock_ball_position_title),
+                    checked = lockBallPosition,
+                    onCheckedChange = { checked ->
+                        viewModel.setLockBallPosition(checked)
+                    }
+                )
 
-                    SettingSwitchRow(
-                        title = stringResource(R.string.stick_to_edge_title),
-                        checked = stickToEdge,
-                        onCheckedChange = { checked ->
-                            viewModel.setStickToEdge(checked)
-                            controlQuickBallService(
-                                context,
-                                if (checked) QuickBallService.ACTION_STASH else QuickBallService.ACTION_UNSTASH
-                            )
-                        }
-                    )
+                SettingSwitchRow(
+                    title = stringResource(R.string.stick_to_edge_title),
+                    checked = stickToEdge,
+                    onCheckedChange = { checked ->
+                        viewModel.setStickToEdge(checked)
+                        context.controlQuickBallService(
+                            if (checked) QuickBallService.ACTION_STASH else QuickBallService.ACTION_UNSTASH
+                        )
+                    }
+                )
 
-                    SettingSwitchRow(
-                        title = stringResource(R.string.show_on_lock_screen_title),
-                        checked = showOnLockScreen,
-                        onCheckedChange = { checked ->
-                            viewModel.setShowOnLockScreen(checked)
-                        }
-                    )
+                SettingSwitchRow(
+                    title = stringResource(R.string.show_on_lock_screen_title),
+                    checked = showOnLockScreen,
+                    onCheckedChange = { checked ->
+                        viewModel.setShowOnLockScreen(checked)
+                    }
+                )
 
-                    SettingSwitchRow(
-                        title = stringResource(R.string.hide_on_landscape_title),
-                        checked = hideOnLandscape,
-                        onCheckedChange = { checked ->
-                            viewModel.setHideOnLandscape(checked)
-                        }
-                    )
-                }
+                SettingSwitchRow(
+                    title = stringResource(R.string.hide_on_landscape_title),
+                    checked = hideOnLandscape,
+                    onCheckedChange = { checked ->
+                        viewModel.setHideOnLandscape(checked)
+                    }
+                )
             }
 
             // Advanced Settings
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = AppCardDefaults.cardColors()
-            ) {
+            AppCard {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -467,11 +457,7 @@ fun HomeScreen(
 private fun AccessibilitySetupCard(
     onOpenSettingsClick: () -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = AppCardDefaults.cardColors()
-    ) {
+    AppCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -507,14 +493,6 @@ private fun AccessibilitySetupCard(
             }
         }
     }
-}
-
-private fun controlQuickBallService(context: Context, action: String) {
-    context.startService(
-        Intent(context, QuickBallService::class.java).apply {
-            this.action = action
-        }
-    )
 }
 
 private const val ATTENTION_CYCLE_MS = 3600

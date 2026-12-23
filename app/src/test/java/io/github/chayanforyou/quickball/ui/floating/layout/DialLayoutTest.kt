@@ -37,6 +37,18 @@ class DialLayoutTest {
     }
 
     @Test
+    fun nextItemPeeksOnlyOnSidesWithMoreItems() {
+        val dial = DialLayout.compute(7, buttonSize = 48f, radius = 90f, halfFab = 22.5f, density = 1f, hasPeek = true)
+        fun itemsWhere(rotation: Float, matches: (Float) -> Boolean) =
+            dial.slots(rotation).withIndex().filter { matches(dial.alpha(it.value)) }.map { it.index }
+
+        assertEquals(listOf(0, 1, 2, 3, 4), itemsWhere(0f) { it == 1f })
+        assertEquals(listOf(5), itemsWhere(0f) { it > 0f && it < 1f })
+        assertEquals(listOf(0, 6), itemsWhere(1f) { it > 0f && it < 1f })
+        assertEquals(listOf(1), itemsWhere(2f) { it > 0f && it < 1f })
+    }
+
+    @Test
     fun dialStopsAtTheFirstAndLastItem() {
         val dial = dial(8)
         assertEquals(0f, dial.limit(-0.5f), 0f)

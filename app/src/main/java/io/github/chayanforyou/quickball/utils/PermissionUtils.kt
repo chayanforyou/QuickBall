@@ -1,10 +1,12 @@
 package io.github.chayanforyou.quickball.utils
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import android.widget.Toast
@@ -28,6 +30,12 @@ object PermissionUtils {
         } else true
     }
 
+    fun isBatteryRestricted(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false
+        val powerManager = getSystemService(context, PowerManager::class.java) ?: return false
+        return !powerManager.isIgnoringBatteryOptimizations(context.packageName)
+    }
+
     fun openAccessibilitySettings(context: Context) {
         try {
             val key = ComponentName(context.packageName, QuickBallService::class.java.name).flattenToString()
@@ -37,7 +45,7 @@ object PermissionUtils {
                     ":settings:show_fragment_args",
                     bundleOf(":settings:fragment_args_key" to key)
                 )
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                addNewTaskFlagIfNeeded(context)
             }
             context.startActivity(intent)
         } catch (_: Exception) {
@@ -49,9 +57,14 @@ object PermissionUtils {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply {
                 data = "package:${context.packageName}".toUri()
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                addNewTaskFlagIfNeeded(context)
             }
             context.startActivity(intent)
         }
+    }
+
+    // From an activity the page stays in the app's task, so returning to the app closes it
+    private fun Intent.addNewTaskFlagIfNeeded(context: Context) {
+        if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 }

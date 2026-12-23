@@ -17,12 +17,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import io.github.chayanforyou.quickball.ui.navigation.Screen
-import io.github.chayanforyou.quickball.ui.screens.settings.AdvancedSettingsScreen
 import io.github.chayanforyou.quickball.ui.screens.autohide.AutoHideSettingsScreen
 import io.github.chayanforyou.quickball.ui.screens.gesture.GestureSettingsScreen
 import io.github.chayanforyou.quickball.ui.screens.home.HomeScreen
 import io.github.chayanforyou.quickball.ui.screens.onboarding.OnboardingScreen
-import io.github.chayanforyou.quickball.ui.screens.shortcut.SelectAppsScreen
+import io.github.chayanforyou.quickball.ui.screens.settings.AdvancedSettingsScreen
 import io.github.chayanforyou.quickball.ui.screens.shortcut.SelectShortcutScreen
 import io.github.chayanforyou.quickball.ui.screens.shortcut.ShortcutMenuScreen
 import io.github.chayanforyou.quickball.ui.theme.AppTheme
@@ -97,22 +96,7 @@ class MainActivity : ComponentActivity() {
                     composable(Screen.SelectShortcut.name) {
                         SelectShortcutScreen(
                             targetIndex = targetIndex,
-                            onNavigateToApps = {
-                                navController.navigate(Screen.SelectApps.name)
-                            },
                             onNavigateBack = { navController.navigateUp() },
-                            modifier = Modifier.fillMaxSize(),
-                            viewModel = viewModel
-                        )
-                    }
-
-                    composable(Screen.SelectApps.name) {
-                        SelectAppsScreen(
-                            targetIndex = targetIndex,
-                            onNavigateBack = { navController.navigateUp() },
-                            onAppSelected = {
-                                navController.popBackStack(Screen.ShortcutMenu.name, inclusive = false)
-                            },
                             modifier = Modifier.fillMaxSize(),
                             viewModel = viewModel
                         )

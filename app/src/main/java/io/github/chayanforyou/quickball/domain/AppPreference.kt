@@ -25,6 +25,7 @@ class AppPreference private constructor(context: Context) {
         private const val KEY_MENU_BORDER_ENABLED = "menu_border_enabled"
         private const val KEY_MENU_BORDER_WIDTH = "menu_border_width"
         private const val KEY_MENU_STYLE = "menu_style"
+        private const val KEY_DIAL_PEEK_ENABLED = "dial_peek_enabled"
         private const val KEY_MENU_COLOR = "menu_color"
         private const val KEY_MENU_ICON_COLOR = "menu_icon_color"
         private const val KEY_MENU_CONNECTOR_COLOR = "menu_connector_color"
@@ -53,6 +54,7 @@ class AppPreference private constructor(context: Context) {
         private const val KEY_HIDE_ON_LANDSCAPE = "hide_on_landscape"
         private const val KEY_SELECTED_MENU_ITEMS = "selected_menu_items"
         private const val KEY_SELECTED_APPS = "selected_apps"
+        private const val KEY_SHIZUKU_ENABLED = "shizuku_enabled"
         private const val KEY_LANGUAGE = "language"
         private const val KEY_PORTRAIT_IS_ON_RIGHT = "portrait_is_on_right"
         private const val KEY_PORTRAIT_Y_FRACTION = "portrait_y_fraction"
@@ -109,6 +111,11 @@ class AppPreference private constructor(context: Context) {
     var menuStyle: String
         get() = prefs.getString(KEY_MENU_STYLE, AppDefaults.MENU_STYLE) ?: AppDefaults.MENU_STYLE
         set(value) = prefs.edit { putString(KEY_MENU_STYLE, value) }
+
+    // Whether the dial menu shows a faint part of the items it can turn to
+    var isDialPeekEnabled: Boolean
+        get() = prefs.getBoolean(KEY_DIAL_PEEK_ENABLED, AppDefaults.DIAL_PEEK_ENABLED)
+        set(value) = prefs.edit { putBoolean(KEY_DIAL_PEEK_ENABLED, value) }
 
     // Index of the item in the top slot of the dial menu
     var dialPosition: Int
@@ -264,6 +271,10 @@ class AppPreference private constructor(context: Context) {
         get() = prefs.getBoolean(KEY_HIDE_ON_LANDSCAPE, false)
         set(value) = prefs.edit { putBoolean(KEY_HIDE_ON_LANDSCAPE, value) }
 
+    var isShizukuEnabled: Boolean
+        get() = prefs.getBoolean(KEY_SHIZUKU_ENABLED, false)
+        set(value) = prefs.edit { putBoolean(KEY_SHIZUKU_ENABLED, value) }
+
     var language: String
         get() = prefs.getString(KEY_LANGUAGE, "en") ?: "en"
         set(value) = prefs.edit { putString(KEY_LANGUAGE, value) }
@@ -280,10 +291,12 @@ class AppPreference private constructor(context: Context) {
             return try {
                 val items: List<QuickBallMenuItem>? = gson.fromJson(json, menuItemListType)
                 val validItems = items?.mapNotNull { item ->
-                    if (item.packageName != null) {
-                        item.copy(action = MenuAction.LAUNCH_APP)
-                    } else {
-                        QuickBallMenuItem.getMenuItemByAction(item.action)
+                    // Gson leaves this null for an action that this app version does not know
+                    val action: MenuAction? = item.action
+                    when {
+                        item.packageName != null -> item.copy(action = MenuAction.LAUNCH_APP)
+                        action != null -> QuickBallMenuItem.getMenuItemByAction(action)
+                        else -> null
                     }
                 }
                 if (validItems != null && validItems.size >= 2) validItems else getDefaultSelectedItems()

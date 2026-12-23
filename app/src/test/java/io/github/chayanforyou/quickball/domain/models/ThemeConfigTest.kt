@@ -10,6 +10,7 @@ class ThemeConfigTest {
     private val theme = ThemeConfig(
         ball = ThemeConfig.Ball(color = "#FFFF0000", iconColor = "#FFFFFFFF", size = 58f, border = border),
         menu = ThemeConfig.Menu(
+            dialPeek = false,
             color = "#BF2C2C2C", iconColor = "#FFFFFFFF", size = 48f, iconSize = 24f, radius = 115f, border = border
         ),
         connector = ThemeConfig.Connector(style = "DOTTED", color = "#802C2C2C", width = 2f),

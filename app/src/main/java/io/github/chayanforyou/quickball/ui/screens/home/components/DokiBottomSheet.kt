@@ -2,6 +2,7 @@ package io.github.chayanforyou.quickball.ui.screens.home.components
 
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +21,10 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,6 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.chayanforyou.quickball.doki.AutoStartPermissionHelper
 import io.github.chayanforyou.quickball.doki.BatteryPermissionHelper
+import io.github.chayanforyou.quickball.doki.DokiHint
+import io.github.chayanforyou.quickball.doki.DokiPreference
+import io.github.chayanforyou.quickball.utils.PermissionUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,6 +45,7 @@ fun DokiBottomSheet(
     val context = LocalContext.current
     val isAutoStartAvailable =
         remember { AutoStartPermissionHelper.isAutoStartPermissionAvailable(context) }
+    val isBatteryRestricted = remember { PermissionUtils.isBatteryRestricted(context) }
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -136,70 +144,82 @@ fun DokiBottomSheet(
                 verticalArrangement = Arrangement.spacedBy(28.dp)
             ) {
                 if (isAutoStartAvailable) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            text = "Allow Auto Start",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Quick Ball needs Auto Start enabled to stay active in the background. Without it, the app may stop working properly when closed.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            lineHeight = 16.sp
-                        )
-                        Button(
-                            onClick = { AutoStartPermissionHelper.getAutoStartPermission(context) },
-                            shape = RoundedCornerShape(20.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            ),
-                        ) {
-                            Text(
-                                text = "Enable Now",
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
+                    PermissionSection(
+                        title = "Allow Auto Start",
+                        description = "Quick Ball needs Auto Start enabled to stay active in the background. Without it, the app may stop working properly when closed.",
+                        buttonText = "Enable Now",
+                        hint = DokiHint.AUTO_START,
+                        onClick = { AutoStartPermissionHelper.getAutoStartPermission(context) }
+                    )
                 }
 
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = "Unrestricted Battery Usage",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "Your device is restricting Quick Ball's background activity. Disable battery optimization to keep Quick Ball running smoothly at all times.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = 16.sp
-                    )
-                    Button(
-                        onClick = { BatteryPermissionHelper.getPermission(context) },
-                        shape = RoundedCornerShape(20.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                    ) {
-                        Text(
-                            text = "Adjust Settings",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                        )
-                    }
-                }
+                PermissionSection(
+                    title = "Unrestricted Battery Usage",
+                    description = "Your device is restricting Quick Ball's background activity. Disable battery optimization to keep Quick Ball running smoothly at all times.",
+                    buttonText = "Adjust Settings",
+                    hint = DokiHint.BATTERY,
+                    isNeeded = isBatteryRestricted,
+                    onClick = { BatteryPermissionHelper.getPermission(context) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PermissionSection(
+    title: String,
+    description: String,
+    buttonText: String,
+    hint: DokiHint,
+    onClick: () -> Unit,
+    isNeeded: Boolean = true
+) {
+    val context = LocalContext.current
+    var isSeen by remember { mutableStateOf(DokiPreference.isSeen(context, hint)) }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            lineHeight = 16.sp
+        )
+        Box {
+            Button(
+                onClick = {
+                    DokiPreference.setSeen(context, hint)
+                    isSeen = true
+                    onClick()
+                },
+                shape = RoundedCornerShape(20.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+            ) {
+                Text(
+                    text = buttonText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                )
+            }
+            if (isNeeded && !isSeen) {
+                // Centers the dot on the button's rounded corner
+                AttentionDot(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 6.dp, end = 2.dp)
+                )
             }
         }
     }

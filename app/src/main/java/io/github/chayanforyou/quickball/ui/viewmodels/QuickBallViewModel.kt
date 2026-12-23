@@ -15,6 +15,7 @@ import io.github.chayanforyou.quickball.domain.models.QuickBallTheme
 import io.github.chayanforyou.quickball.domain.models.ThemeConfig
 import io.github.chayanforyou.quickball.domain.models.ThemeConfig.Companion.parseColor
 import io.github.chayanforyou.quickball.domain.models.ThemeConfig.Companion.toHex
+import io.github.chayanforyou.quickball.utils.resolveShortcutIntent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,10 +29,12 @@ data class QuickBallUiState(
     val showOnLockScreen: Boolean = false,
     val hideOnLandscape: Boolean = false,
     val stickToEdge: Boolean = true,
+    val isShizukuEnabled: Boolean = false,
     val ballSize: Float = AppDefaults.BALL_SIZE,
     val ballColor: Int = AppDefaults.BALL_COLOR,
     val ballIconColor: Int = AppDefaults.BALL_ICON_COLOR,
     val menuStyle: String = AppDefaults.MENU_STYLE,
+    val isDialPeekEnabled: Boolean = AppDefaults.DIAL_PEEK_ENABLED,
     val menuColor: Int = AppDefaults.MENU_COLOR,
     val menuIconColor: Int = AppDefaults.MENU_ICON_COLOR,
     val isBallBorderEnabled: Boolean = AppDefaults.BALL_BORDER_ENABLED,
@@ -52,7 +55,6 @@ data class QuickBallUiState(
     val pillHeight: Float = AppDefaults.PILL_HEIGHT,
     val pillThickness: Float = AppDefaults.PILL_THICKNESS,
     val pillTouchWidth: Float = AppDefaults.PILL_TOUCH_WIDTH,
-    val pillArcAngle: Float = AppDefaults.PILL_ARC_ANGLE,
     val isGestureEnabled: Boolean = AppDefaults.GESTURE_ENABLED,
     val singleTapAction: String = AppDefaults.SINGLE_TAP_ACTION,
     val doubleTapAction: String = AppDefaults.DOUBLE_TAP_ACTION,
@@ -78,10 +80,12 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
             showOnLockScreen = prefs.isShowOnLockScreenEnabled,
             hideOnLandscape = prefs.isHideOnLandscapeEnabled,
             stickToEdge = prefs.isStickToEdgeEnabled,
+            isShizukuEnabled = prefs.isShizukuEnabled,
             ballSize = prefs.ballSize,
             ballColor = prefs.ballColor,
             ballIconColor = prefs.ballIconColor,
             menuStyle = prefs.menuStyle,
+            isDialPeekEnabled = prefs.isDialPeekEnabled,
             menuColor = prefs.menuColor,
             menuIconColor = prefs.menuIconColor,
             isBallBorderEnabled = prefs.isBallBorderEnabled,
@@ -102,7 +106,6 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
             pillHeight = prefs.pillHeight,
             pillThickness = prefs.pillThickness,
             pillTouchWidth = prefs.pillTouchWidth,
-            pillArcAngle = prefs.pillArcAngle,
             isGestureEnabled = prefs.isGestureEnabled,
             singleTapAction = prefs.singleTapAction,
             doubleTapAction = prefs.doubleTapAction,
@@ -160,6 +163,11 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
     fun setHideOnLandscape(enabled: Boolean) {
         prefs.isHideOnLandscapeEnabled = enabled
         _uiState.update { it.copy(hideOnLandscape = enabled) }
+    }
+
+    fun setShizukuEnabled(enabled: Boolean) {
+        prefs.isShizukuEnabled = enabled
+        _uiState.update { it.copy(isShizukuEnabled = enabled) }
     }
 
     fun setStickToEdge(enabled: Boolean) {
@@ -263,6 +271,7 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
             ),
             menu = ThemeConfig.Menu(
                 style = state.menuStyle,
+                dialPeek = state.isDialPeekEnabled,
                 color = state.menuColor.toHex(),
                 iconColor = state.menuIconColor.toHex(),
                 size = state.menuSize,
@@ -313,6 +322,7 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
             menu.style
                 ?.takeIf { style -> MenuStyle.entries.any { it.name == style } }
                 ?.let { setMenuStyle(it) }
+            menu.dialPeek?.let { setDialPeekEnabled(it) }
             parseColor(menu.color)?.let { setMenuColor(it) }
             parseColor(menu.iconColor)?.let { setMenuIconColor(it) }
             menu.size.fitIn(AppDefaults.MENU_SIZE_MIN, AppDefaults.MENU_SIZE_MAX)?.let { setMenuSize(it) }
@@ -355,7 +365,7 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
             language = language,
             theme = currentThemeConfig(),
             shortcuts = prefs.selectedMenuItems.map {
-                BackupConfig.Shortcut(it.action.name, it.packageName, it.appTitle)
+                BackupConfig.Shortcut(it.action.name, it.packageName, it.appTitle, it.shortcutIntent, it.shortcutIcon)
             },
             gestures = BackupConfig.Gestures(
                 enabled = state.isGestureEnabled,
@@ -436,9 +446,13 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private fun restoreMenuItems(items: List<QuickBallMenuItem>): Int {
-        val packageManager = getApplication<Application>().packageManager
-        val available = items.filter {
-            it.packageName == null || packageManager.getLaunchIntentForPackage(it.packageName) != null
+        val app = getApplication<Application>()
+        val available = items.distinctBy { it.key }.filter {
+            when {
+                it.shortcutIntent != null -> app.resolveShortcutIntent(it.shortcutIntent) != null
+                it.packageName != null -> app.packageManager.getLaunchIntentForPackage(it.packageName) != null
+                else -> true
+            }
         }
         // The menu needs a minimum number of items, so fill the gaps with default ones
         val fillers = (prefs.getDefaultSelectedItems() - available.toSet())
@@ -451,6 +465,11 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
     fun setMenuStyle(style: String) {
         prefs.menuStyle = style
         _uiState.update { it.copy(menuStyle = style) }
+    }
+
+    fun setDialPeekEnabled(enabled: Boolean) {
+        prefs.isDialPeekEnabled = enabled
+        _uiState.update { it.copy(isDialPeekEnabled = enabled) }
     }
 
     fun setMenuConnectorStyle(style: String) {
@@ -508,11 +527,6 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
     fun setPillTouchWidth(width: Float) {
         prefs.pillTouchWidth = width
         _uiState.update { it.copy(pillTouchWidth = width) }
-    }
-
-    fun setPillArcAngle(angle: Float) {
-        prefs.pillArcAngle = angle
-        _uiState.update { it.copy(pillArcAngle = angle) }
     }
 
     fun setGestureEnabled(enabled: Boolean) {
@@ -648,19 +662,9 @@ class QuickBallViewModel(application: Application) : AndroidViewModel(applicatio
         setPillTouchWidth(AppDefaults.PILL_TOUCH_WIDTH)
     }
 
-    fun resetPillArcAngle() {
-        setPillArcAngle(AppDefaults.PILL_ARC_ANGLE)
-    }
-
-    fun loadSelectedMenuItems() {
-        viewModelScope.launch {
-            val items = prefs.selectedMenuItems
-            _uiState.update { it.copy(selectedMenuItems = items) }
-        }
-    }
-
     fun selectMenuItem(index: Int, menuItem: QuickBallMenuItem) {
         val currentItems = _uiState.value.selectedMenuItems.toMutableList()
+        if (currentItems.any { it.key == menuItem.key }) return
         when {
             index in currentItems.indices -> currentItems[index] = menuItem
             // Target index past the last item appends a new one

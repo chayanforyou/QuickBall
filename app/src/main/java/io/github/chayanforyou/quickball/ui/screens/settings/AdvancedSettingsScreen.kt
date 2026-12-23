@@ -1,7 +1,5 @@
 package io.github.chayanforyou.quickball.ui.screens.settings
 
-import android.content.Context
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,14 +9,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
-import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,7 +26,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -52,12 +45,16 @@ import io.github.chayanforyou.quickball.domain.AppDefaults
 import io.github.chayanforyou.quickball.domain.models.MenuConnectorStyle
 import io.github.chayanforyou.quickball.domain.models.MenuStyle
 import io.github.chayanforyou.quickball.domain.models.QuickBallTheme
+import io.github.chayanforyou.quickball.ui.components.AppCard
 import io.github.chayanforyou.quickball.ui.components.AppSwitch
+import io.github.chayanforyou.quickball.ui.components.AppTopBar
+import io.github.chayanforyou.quickball.ui.components.SettingsCard
+import io.github.chayanforyou.quickball.ui.components.SettingsHeader
 import io.github.chayanforyou.quickball.ui.components.rememberDocumentOpener
 import io.github.chayanforyou.quickball.ui.components.rememberDocumentSaver
 import io.github.chayanforyou.quickball.ui.screens.settings.components.BackupRestoreCard
-import io.github.chayanforyou.quickball.ui.screens.settings.components.ColorPickerDialog
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ColorSettingRow
+import io.github.chayanforyou.quickball.ui.screens.settings.components.CompactSwitchRow
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ConnectorStyleBottomSheet
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ConnectorStyleRow
 import io.github.chayanforyou.quickball.ui.screens.settings.components.MenuStyleBottomSheet
@@ -66,8 +63,8 @@ import io.github.chayanforyou.quickball.ui.screens.settings.components.SliderSet
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ThemeBottomSheet
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ThemePreviewColors
 import io.github.chayanforyou.quickball.ui.screens.settings.components.ThemeRow
-import io.github.chayanforyou.quickball.ui.theme.AppCardDefaults
 import io.github.chayanforyou.quickball.ui.viewmodels.QuickBallViewModel
+import io.github.chayanforyou.quickball.utils.controlQuickBallService
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,66 +76,35 @@ fun AdvancedSettingsScreen(
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val ballSize = uiState.ballSize
-    val ballColor = uiState.ballColor
-    val ballIconColor = uiState.ballIconColor
-    val menuSize = uiState.menuSize
-    val menuIconSize = uiState.menuIconSize
-    val menuRadius = uiState.menuRadius
-    val menuColor = uiState.menuColor
-    val menuIconColor = uiState.menuIconColor
-    val isBallBorderEnabled = uiState.isBallBorderEnabled
-    val ballBorderColor = uiState.ballBorderColor
-    val ballBorderWidth = uiState.ballBorderWidth
-    val isMenuBorderEnabled = uiState.isMenuBorderEnabled
-    val menuBorderColor = uiState.menuBorderColor
-    val menuBorderWidth = uiState.menuBorderWidth
-    val menuConnectorColor = uiState.menuConnectorColor
-    val menuConnectorStyle = uiState.menuConnectorStyle
-    val menuConnectorWidth = uiState.menuConnectorWidth
-    val toastBgColor = uiState.toastBgColor
-    val toastFgColor = uiState.toastFgColor
-    val pillColor = uiState.pillColor
-    val pillHeight = uiState.pillHeight
-    val pillThickness = uiState.pillThickness
-    val pillTouchWidth = uiState.pillTouchWidth
+    fun updateBall() = context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
+    fun updatePill() = context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
 
     // Null once any color was changed by hand
     val selectedTheme = QuickBallTheme.matching(
-        ballColor = ballColor,
-        ballIconColor = ballIconColor,
-        ballBorderColor = ballBorderColor,
-        menuColor = menuColor,
-        menuIconColor = menuIconColor,
-        menuBorderColor = menuBorderColor,
-        connectorColor = menuConnectorColor,
-        pillColor = pillColor,
-        toastBgColor = toastBgColor,
-        toastFgColor = toastFgColor
+        ballColor = uiState.ballColor,
+        ballIconColor = uiState.ballIconColor,
+        ballBorderColor = uiState.ballBorderColor,
+        menuColor = uiState.menuColor,
+        menuIconColor = uiState.menuIconColor,
+        menuBorderColor = uiState.menuBorderColor,
+        connectorColor = uiState.menuConnectorColor,
+        pillColor = uiState.pillColor,
+        toastBgColor = uiState.toastBgColor,
+        toastFgColor = uiState.toastFgColor
     )
     val currentThemeColors = ThemePreviewColors(
-        ballColor = ballColor,
-        ballIconColor = ballIconColor,
-        ballBorderColor = ballBorderColor.takeIf { uiState.isBallBorderEnabled },
-        menuColor = menuColor,
-        menuIconColor = menuIconColor,
-        menuBorderColor = menuBorderColor.takeIf { uiState.isMenuBorderEnabled },
-        connectorColor = menuConnectorColor
+        ballColor = uiState.ballColor,
+        ballIconColor = uiState.ballIconColor,
+        ballBorderColor = uiState.ballBorderColor.takeIf { uiState.isBallBorderEnabled },
+        menuColor = uiState.menuColor,
+        menuIconColor = uiState.menuIconColor,
+        menuBorderColor = uiState.menuBorderColor.takeIf { uiState.isMenuBorderEnabled },
+        connectorColor = uiState.menuConnectorColor
     )
 
-    var showColorDialog by remember { mutableStateOf(false) }
-    var showIconColorDialog by remember { mutableStateOf(false) }
-    var showMenuColorDialog by remember { mutableStateOf(false) }
-    var showMenuIconColorDialog by remember { mutableStateOf(false) }
-    var showBallBorderColorDialog by remember { mutableStateOf(false) }
-    var showMenuBorderColorDialog by remember { mutableStateOf(false) }
-    var showMenuConnectorColorDialog by remember { mutableStateOf(false) }
     var showMenuStyleSheet by remember { mutableStateOf(false) }
     var showConnectorStyleSheet by remember { mutableStateOf(false) }
     var showThemeSheet by remember { mutableStateOf(false) }
-    var showPillColorDialog by remember { mutableStateOf(false) }
-    var showToastBgColorDialog by remember { mutableStateOf(false) }
-    var showToastFgColorDialog by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
 
     val exportTheme = rememberDocumentSaver(
@@ -152,8 +118,8 @@ fun AdvancedSettingsScreen(
     val importTheme = rememberDocumentOpener(".qbtheme") { json ->
         val imported = json != null && viewModel.importThemeConfig(json)
         if (imported) {
-            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
+            updateBall()
+            updatePill()
         }
         val message = if (imported) R.string.theme_imported else R.string.theme_import_failed
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
@@ -162,22 +128,9 @@ fun AdvancedSettingsScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.advanced_settings_title),
-                        fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.menu_back)
-                        )
-                    }
-                },
+            AppTopBar(
+                title = stringResource(R.string.advanced_settings_title),
+                onNavigateBack = onNavigateBack,
                 actions = {
                     Box {
                         TooltipBox(
@@ -226,412 +179,315 @@ fun AdvancedSettingsScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Theme Card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = AppCardDefaults.cardColors()
-            ) {
+            AppCard {
                 ThemeRow(
                     title = stringResource(R.string.theme_title),
                     selectedTheme = selectedTheme,
                     currentColors = currentThemeColors,
-                    connectorStyleName = menuConnectorStyle,
+                    connectorStyleName = uiState.menuConnectorStyle,
                     onReset = {
                         viewModel.applyTheme(QuickBallTheme.DEFAULT)
-                        context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-                        context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
+                        updateBall()
+                        updatePill()
                     },
                     onClick = { showThemeSheet = true },
                     modifier = Modifier.padding(16.dp)
                 )
             }
 
-            // Menu Style Card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = AppCardDefaults.cardColors()
-            ) {
+            SettingsCard {
                 MenuStyleRow(
                     title = stringResource(R.string.menu_style_title),
                     selectedStyleName = uiState.menuStyle,
                     onReset = {
                         viewModel.resetMenuStyle()
-                        context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
+                        updateBall()
                     },
-                    onClick = { showMenuStyleSheet = true },
-                    modifier = Modifier.padding(16.dp)
+                    onClick = { showMenuStyleSheet = true }
                 )
+
+                if (uiState.menuStyle == MenuStyle.DIAL.name) {
+                    CompactSwitchRow(
+                        title = stringResource(R.string.dial_peek_title),
+                        checked = uiState.isDialPeekEnabled,
+                        switchScale = 0.65f,
+                        onCheckedChange = { viewModel.setDialPeekEnabled(it) }
+                    )
+                }
             }
 
-            // Connector Settings Header & Card, only for menu styles that draw them
+            // Only some menu styles draw connectors
             if (MenuStyle.entries.find { it.name == uiState.menuStyle }?.hasConnectors != false) {
-                Text(
-                    text = stringResource(R.string.connector_section_title),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, top = 12.dp)
+                SettingsHeader(title = stringResource(R.string.connector_section_title))
+
+                SettingsCard {
+                    ConnectorStyleRow(
+                        title = stringResource(R.string.setting_style_title),
+                        selectedStyleName = uiState.menuConnectorStyle,
+                        onReset = { viewModel.resetMenuConnectorStyle() },
+                        onClick = { showConnectorStyleSheet = true }
+                    )
+
+                    ColorSettingRow(
+                        title = stringResource(R.string.setting_color_title),
+                        color = uiState.menuConnectorColor,
+                        onColorChange = viewModel::setMenuConnectorColor,
+                        onReset = { viewModel.resetMenuConnectorColor() }
+                    )
+
+                    SliderSettingItem(
+                        title = stringResource(R.string.setting_width_title),
+                        value = uiState.menuConnectorWidth,
+                        valueRange = AppDefaults.MENU_CONNECTOR_WIDTH_MIN..AppDefaults.MENU_CONNECTOR_WIDTH_MAX,
+                        steps = 19,
+                        decimals = 1,
+                        enabled = uiState.menuConnectorStyle != MenuConnectorStyle.NONE.name,
+                        onValueChange = { viewModel.setMenuConnectorWidth(it) },
+                        onReset = { viewModel.resetMenuConnectorWidth() }
+                    )
+                }
+            }
+
+            SettingsHeader(title = stringResource(R.string.ball_header_title))
+
+            SettingsCard {
+                ColorSettingRow(
+                    title = stringResource(R.string.setting_color_title),
+                    color = uiState.ballColor,
+                    onColorChange = {
+                        viewModel.setBallColor(it)
+                        updateBall()
+                    },
+                    onReset = {
+                        viewModel.resetBallColor()
+                        updateBall()
+                    }
                 )
 
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = AppCardDefaults.cardColors()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        // Menu Connector Style Setting Option
-                        ConnectorStyleRow(
-                            title = stringResource(R.string.setting_style_title),
-                            selectedStyleName = menuConnectorStyle,
-                            onReset = { viewModel.resetMenuConnectorStyle() },
-                            onClick = { showConnectorStyleSheet = true }
-                        )
-
-                        // Menu Connector Color Setting Option
-                        ColorSettingRow(
-                            title = stringResource(R.string.setting_color_title),
-                            color = menuConnectorColor,
-                            onReset = { viewModel.resetMenuConnectorColor() },
-                            onClick = { showMenuConnectorColorDialog = true }
-                        )
-
-                        // Menu Connector Width Setting Option
-                        SliderSettingItem(
-                            title = stringResource(R.string.setting_width_title),
-                            value = menuConnectorWidth,
-                            valueRange = AppDefaults.MENU_CONNECTOR_WIDTH_MIN..AppDefaults.MENU_CONNECTOR_WIDTH_MAX,
-                            steps = 19,
-                            decimals = 1,
-                            enabled = menuConnectorStyle != MenuConnectorStyle.NONE.name,
-                            onValueChange = { viewModel.setMenuConnectorWidth(it) },
-                            onReset = { viewModel.resetMenuConnectorWidth() }
-                        )
+                ColorSettingRow(
+                    title = stringResource(R.string.ball_icon_color_title),
+                    color = uiState.ballIconColor,
+                    onColorChange = {
+                        viewModel.setBallIconColor(it)
+                        updateBall()
+                    },
+                    onReset = {
+                        viewModel.resetBallIconColor()
+                        updateBall()
                     }
-                }
-            }
+                )
 
-            // Ball Settings Header & Card
-            Text(
-                text = stringResource(R.string.ball_header_title),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, top = 12.dp)
-            )
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = AppCardDefaults.cardColors()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Ball Color Setting Option
-                    ColorSettingRow(
-                        title = stringResource(R.string.setting_color_title),
-                        color = ballColor,
-                        onReset = {
-                            viewModel.resetBallColor()
-                            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-                        },
-                        onClick = { showColorDialog = true }
-                    )
-
-                    // Ball Icon Color Setting Option
-                    ColorSettingRow(
-                        title = stringResource(R.string.ball_icon_color_title),
-                        color = ballIconColor,
-                        onReset = {
-                            viewModel.resetBallIconColor()
-                            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-                        },
-                        onClick = { showIconColorDialog = true }
-                    )
-
-                    // Ball Size Setting Option
-                    SliderSettingItem(
-                        title = stringResource(R.string.ball_size_title),
-                        value = ballSize,
-                        valueRange = AppDefaults.BALL_SIZE_MIN..AppDefaults.BALL_SIZE_MAX,
-                        steps = 19,
-                        onValueChange = { value ->
-                            viewModel.setBallSize(value)
-                            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-                        },
-                        onReset = {
-                            viewModel.resetBallSize()
-                            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-                        }
-                    )
-
-                    SettingsSubHeader(title = stringResource(R.string.border_section_title)) {
-                        AppSwitch(
-                            checked = isBallBorderEnabled,
-                            scale = 0.65f,
-                            onCheckedChange = { enabled ->
-                                viewModel.setBallBorderEnabled(enabled)
-                                context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-                            }
-                        )
+                SliderSettingItem(
+                    title = stringResource(R.string.ball_size_title),
+                    value = uiState.ballSize,
+                    valueRange = AppDefaults.BALL_SIZE_MIN..AppDefaults.BALL_SIZE_MAX,
+                    steps = 19,
+                    onValueChange = { value ->
+                        viewModel.setBallSize(value)
+                        updateBall()
+                    },
+                    onReset = {
+                        viewModel.resetBallSize()
+                        updateBall()
                     }
+                )
 
-                    // Ball Border Color Setting Option
-                    ColorSettingRow(
-                        title = stringResource(R.string.setting_color_title),
-                        color = ballBorderColor,
-                        enabled = isBallBorderEnabled,
-                        onReset = {
-                            viewModel.resetBallBorderColor()
-                            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-                        },
-                        onClick = { showBallBorderColorDialog = true }
-                    )
-
-                    // Ball Border Width Setting Option
-                    SliderSettingItem(
-                        title = stringResource(R.string.setting_width_title),
-                        value = ballBorderWidth,
-                        valueRange = AppDefaults.BORDER_WIDTH_MIN..AppDefaults.BORDER_WIDTH_MAX,
-                        steps = 5,
-                        decimals = 1,
-                        enabled = isBallBorderEnabled,
-                        onValueChange = { value ->
-                            viewModel.setBallBorderWidth(value)
-                            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-                        },
-                        onReset = {
-                            viewModel.resetBallBorderWidth()
-                            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
+                SettingsSubHeader(title = stringResource(R.string.border_section_title)) {
+                    AppSwitch(
+                        checked = uiState.isBallBorderEnabled,
+                        scale = 0.65f,
+                        onCheckedChange = { enabled ->
+                            viewModel.setBallBorderEnabled(enabled)
+                            updateBall()
                         }
                     )
                 }
-            }
 
-            // Menu Settings Header & Card
-            Text(
-                text = stringResource(R.string.menu_header_title),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, top = 12.dp)
-            )
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = AppCardDefaults.cardColors()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Menu Color Setting Option
-                    ColorSettingRow(
-                        title = stringResource(R.string.setting_color_title),
-                        color = menuColor,
-                        onReset = { viewModel.resetMenuColor() },
-                        onClick = { showMenuColorDialog = true }
-                    )
-
-                    // Menu Icon Color Setting Option
-                    ColorSettingRow(
-                        title = stringResource(R.string.menu_icon_color_title),
-                        color = menuIconColor,
-                        onReset = { viewModel.resetMenuIconColor() },
-                        onClick = { showMenuIconColorDialog = true }
-                    )
-
-                    // Menu Size Setting Option
-                    SliderSettingItem(
-                        title = stringResource(R.string.menu_size_title),
-                        value = menuSize,
-                        valueRange = AppDefaults.MENU_SIZE_MIN..AppDefaults.MENU_SIZE_MAX,
-                        steps = 15,
-                        onValueChange = { viewModel.setMenuSize(it) },
-                        onReset = { viewModel.resetMenuSize() }
-                    )
-
-                    // Menu Icon Size Setting Option
-                    SliderSettingItem(
-                        title = stringResource(R.string.menu_icon_size_title),
-                        value = menuIconSize,
-                        valueRange = AppDefaults.MENU_ICON_SIZE_MIN..AppDefaults.MENU_ICON_SIZE_MAX,
-                        steps = 19,
-                        onValueChange = { viewModel.setMenuIconSize(it) },
-                        onReset = { viewModel.resetMenuIconSize() }
-                    )
-
-                    // Menu Radius Setting Option
-                    SliderSettingItem(
-                        title = stringResource(R.string.menu_radius_title),
-                        value = menuRadius,
-                        valueRange = AppDefaults.MENU_RADIUS_MIN..AppDefaults.MENU_RADIUS_MAX,
-                        steps = 59,
-                        onValueChange = { viewModel.setMenuRadius(it) },
-                        onReset = { viewModel.resetMenuRadius() }
-                    )
-
-                    SettingsSubHeader(title = stringResource(R.string.border_section_title)) {
-                        AppSwitch(
-                            checked = isMenuBorderEnabled,
-                            scale = 0.65f,
-                            onCheckedChange = { viewModel.setMenuBorderEnabled(it) }
-                        )
+                ColorSettingRow(
+                    title = stringResource(R.string.setting_color_title),
+                    color = uiState.ballBorderColor,
+                    enabled = uiState.isBallBorderEnabled,
+                    onColorChange = {
+                        viewModel.setBallBorderColor(it)
+                        updateBall()
+                    },
+                    onReset = {
+                        viewModel.resetBallBorderColor()
+                        updateBall()
                     }
+                )
 
-                    // Menu Border Color Setting Option
-                    ColorSettingRow(
-                        title = stringResource(R.string.setting_color_title),
-                        color = menuBorderColor,
-                        enabled = isMenuBorderEnabled,
-                        onReset = { viewModel.resetMenuBorderColor() },
-                        onClick = { showMenuBorderColorDialog = true }
-                    )
-
-                    // Menu Border Width Setting Option
-                    SliderSettingItem(
-                        title = stringResource(R.string.setting_width_title),
-                        value = menuBorderWidth,
-                        valueRange = AppDefaults.BORDER_WIDTH_MIN..AppDefaults.BORDER_WIDTH_MAX,
-                        steps = 5,
-                        decimals = 1,
-                        enabled = isMenuBorderEnabled,
-                        onValueChange = { viewModel.setMenuBorderWidth(it) },
-                        onReset = { viewModel.resetMenuBorderWidth() }
-                    )
-                }
+                SliderSettingItem(
+                    title = stringResource(R.string.setting_width_title),
+                    value = uiState.ballBorderWidth,
+                    valueRange = AppDefaults.BORDER_WIDTH_MIN..AppDefaults.BORDER_WIDTH_MAX,
+                    steps = 5,
+                    decimals = 1,
+                    enabled = uiState.isBallBorderEnabled,
+                    onValueChange = { value ->
+                        viewModel.setBallBorderWidth(value)
+                        updateBall()
+                    },
+                    onReset = {
+                        viewModel.resetBallBorderWidth()
+                        updateBall()
+                    }
+                )
             }
 
-            // Pill Settings Header & Card
-            Text(
-                text = stringResource(R.string.pill_header_title),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, top = 12.dp)
-            )
+            SettingsHeader(title = stringResource(R.string.menu_header_title))
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = AppCardDefaults.cardColors()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Pill Color Setting Option
-                    ColorSettingRow(
-                        title = stringResource(R.string.setting_color_title),
-                        color = pillColor,
-                        onReset = {
-                            viewModel.resetPillColor()
-                            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
-                        },
-                        onClick = { showPillColorDialog = true }
-                    )
+            SettingsCard {
+                ColorSettingRow(
+                    title = stringResource(R.string.setting_color_title),
+                    color = uiState.menuColor,
+                    onColorChange = viewModel::setMenuColor,
+                    onReset = { viewModel.resetMenuColor() }
+                )
 
-                    // Pill Height Setting Option
-                    SliderSettingItem(
-                        title = stringResource(R.string.pill_height_title),
-                        value = pillHeight,
-                        valueRange = AppDefaults.PILL_HEIGHT_MIN..AppDefaults.PILL_HEIGHT_MAX,
-                        steps = 49,
-                        onValueChange = { value ->
-                            viewModel.setPillHeight(value)
-                            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
-                        },
-                        onReset = {
-                            viewModel.resetPillHeight()
-                            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
-                        }
-                    )
+                ColorSettingRow(
+                    title = stringResource(R.string.menu_icon_color_title),
+                    color = uiState.menuIconColor,
+                    onColorChange = viewModel::setMenuIconColor,
+                    onReset = { viewModel.resetMenuIconColor() }
+                )
 
-                    // Pill Thickness Setting Option
-                    SliderSettingItem(
-                        title = stringResource(R.string.pill_thickness_title),
-                        value = pillThickness,
-                        valueRange = AppDefaults.PILL_THICKNESS_MIN..AppDefaults.PILL_THICKNESS_MAX,
-                        steps = 8,
-                        onValueChange = { value ->
-                            viewModel.setPillThickness(value)
-                            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
-                        },
-                        onReset = {
-                            viewModel.resetPillThickness()
-                            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
-                        }
-                    )
+                SliderSettingItem(
+                    title = stringResource(R.string.menu_size_title),
+                    value = uiState.menuSize,
+                    valueRange = AppDefaults.MENU_SIZE_MIN..AppDefaults.MENU_SIZE_MAX,
+                    steps = 15,
+                    onValueChange = { viewModel.setMenuSize(it) },
+                    onReset = { viewModel.resetMenuSize() }
+                )
 
-                    // Touch Area Width Setting Option
-                    SliderSettingItem(
-                        title = stringResource(R.string.pill_touch_width_title),
-                        value = pillTouchWidth,
-                        valueRange = AppDefaults.PILL_TOUCH_WIDTH_MIN..AppDefaults.PILL_TOUCH_WIDTH_MAX,
-                        steps = 34,
-                        onValueChange = { value ->
-                            viewModel.setPillTouchWidth(value)
-                            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
-                        },
-                        onReset = {
-                            viewModel.resetPillTouchWidth()
-                            context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
-                        }
+                SliderSettingItem(
+                    title = stringResource(R.string.menu_icon_size_title),
+                    value = uiState.menuIconSize,
+                    valueRange = AppDefaults.MENU_ICON_SIZE_MIN..AppDefaults.MENU_ICON_SIZE_MAX,
+                    steps = 19,
+                    onValueChange = { viewModel.setMenuIconSize(it) },
+                    onReset = { viewModel.resetMenuIconSize() }
+                )
+
+                SliderSettingItem(
+                    title = stringResource(R.string.menu_radius_title),
+                    value = uiState.menuRadius,
+                    valueRange = AppDefaults.MENU_RADIUS_MIN..AppDefaults.MENU_RADIUS_MAX,
+                    steps = 59,
+                    onValueChange = { viewModel.setMenuRadius(it) },
+                    onReset = { viewModel.resetMenuRadius() }
+                )
+
+                SettingsSubHeader(title = stringResource(R.string.border_section_title)) {
+                    AppSwitch(
+                        checked = uiState.isMenuBorderEnabled,
+                        scale = 0.65f,
+                        onCheckedChange = { viewModel.setMenuBorderEnabled(it) }
                     )
                 }
+
+                ColorSettingRow(
+                    title = stringResource(R.string.setting_color_title),
+                    color = uiState.menuBorderColor,
+                    enabled = uiState.isMenuBorderEnabled,
+                    onColorChange = viewModel::setMenuBorderColor,
+                    onReset = { viewModel.resetMenuBorderColor() }
+                )
+
+                SliderSettingItem(
+                    title = stringResource(R.string.setting_width_title),
+                    value = uiState.menuBorderWidth,
+                    valueRange = AppDefaults.BORDER_WIDTH_MIN..AppDefaults.BORDER_WIDTH_MAX,
+                    steps = 5,
+                    decimals = 1,
+                    enabled = uiState.isMenuBorderEnabled,
+                    onValueChange = { viewModel.setMenuBorderWidth(it) },
+                    onReset = { viewModel.resetMenuBorderWidth() }
+                )
             }
 
-            // Toast Settings Header & Card
-            Text(
-                text = stringResource(R.string.toast_header_title),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, top = 12.dp)
-            )
+            SettingsHeader(title = stringResource(R.string.pill_header_title))
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = AppCardDefaults.cardColors()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Toast Background Color Setting Option
-                    ColorSettingRow(
-                        title = stringResource(R.string.toast_bg_color_title),
-                        color = toastBgColor,
-                        onReset = { viewModel.resetToastBgColor() },
-                        onClick = { showToastBgColorDialog = true }
-                    )
+            SettingsCard {
+                ColorSettingRow(
+                    title = stringResource(R.string.setting_color_title),
+                    color = uiState.pillColor,
+                    onColorChange = {
+                        viewModel.setPillColor(it)
+                        updatePill()
+                    },
+                    onReset = {
+                        viewModel.resetPillColor()
+                        updatePill()
+                    }
+                )
 
-                    // Toast Foreground Color Setting Option
-                    ColorSettingRow(
-                        title = stringResource(R.string.toast_fg_color_title),
-                        color = toastFgColor,
-                        onReset = { viewModel.resetToastFgColor() },
-                        onClick = { showToastFgColorDialog = true }
-                    )
-                }
+                SliderSettingItem(
+                    title = stringResource(R.string.pill_height_title),
+                    value = uiState.pillHeight,
+                    valueRange = AppDefaults.PILL_HEIGHT_MIN..AppDefaults.PILL_HEIGHT_MAX,
+                    steps = 49,
+                    onValueChange = { value ->
+                        viewModel.setPillHeight(value)
+                        updatePill()
+                    },
+                    onReset = {
+                        viewModel.resetPillHeight()
+                        updatePill()
+                    }
+                )
+
+                SliderSettingItem(
+                    title = stringResource(R.string.pill_thickness_title),
+                    value = uiState.pillThickness,
+                    valueRange = AppDefaults.PILL_THICKNESS_MIN..AppDefaults.PILL_THICKNESS_MAX,
+                    steps = 8,
+                    onValueChange = { value ->
+                        viewModel.setPillThickness(value)
+                        updatePill()
+                    },
+                    onReset = {
+                        viewModel.resetPillThickness()
+                        updatePill()
+                    }
+                )
+
+                SliderSettingItem(
+                    title = stringResource(R.string.pill_touch_width_title),
+                    value = uiState.pillTouchWidth,
+                    valueRange = AppDefaults.PILL_TOUCH_WIDTH_MIN..AppDefaults.PILL_TOUCH_WIDTH_MAX,
+                    steps = 34,
+                    onValueChange = { value ->
+                        viewModel.setPillTouchWidth(value)
+                        updatePill()
+                    },
+                    onReset = {
+                        viewModel.resetPillTouchWidth()
+                        updatePill()
+                    }
+                )
             }
 
-            // Backup & Restore Header & Card
-            Text(
-                text = stringResource(R.string.backup_section_title),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, top = 12.dp)
-            )
+            SettingsHeader(title = stringResource(R.string.toast_header_title))
+
+            SettingsCard {
+                ColorSettingRow(
+                    title = stringResource(R.string.toast_bg_color_title),
+                    color = uiState.toastBgColor,
+                    onColorChange = viewModel::setToastBgColor,
+                    onReset = { viewModel.resetToastBgColor() }
+                )
+
+                ColorSettingRow(
+                    title = stringResource(R.string.toast_fg_color_title),
+                    color = uiState.toastFgColor,
+                    onColorChange = viewModel::setToastFgColor,
+                    onReset = { viewModel.resetToastFgColor() }
+                )
+            }
+
+            SettingsHeader(title = stringResource(R.string.backup_section_title))
 
             BackupRestoreCard(
                 viewModel = viewModel,
@@ -640,84 +496,15 @@ fun AdvancedSettingsScreen(
         }
     }
 
-    if (showColorDialog) {
-        ColorPickerDialog(
-            initialColor = ballColor,
-            onDismissRequest = { showColorDialog = false },
-            onColorSelected = { selectedColorInt ->
-                viewModel.setBallColor(selectedColorInt)
-                context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-                showColorDialog = false
-            }
-        )
-    }
-
-    if (showIconColorDialog) {
-        ColorPickerDialog(
-            initialColor = ballIconColor,
-            onDismissRequest = { showIconColorDialog = false },
-            onColorSelected = { selectedColorInt ->
-                viewModel.setBallIconColor(selectedColorInt)
-                context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-                showIconColorDialog = false
-            }
-        )
-    }
-
-    if (showMenuColorDialog) {
-        ColorPickerDialog(
-            initialColor = menuColor,
-            onDismissRequest = { showMenuColorDialog = false },
-            onColorSelected = { selectedColorInt ->
-                viewModel.setMenuColor(selectedColorInt)
-                showMenuColorDialog = false
-            }
-        )
-    }
-
-    if (showMenuIconColorDialog) {
-        ColorPickerDialog(
-            initialColor = menuIconColor,
-            onDismissRequest = { showMenuIconColorDialog = false },
-            onColorSelected = { selectedColorInt ->
-                viewModel.setMenuIconColor(selectedColorInt)
-                showMenuIconColorDialog = false
-            }
-        )
-    }
-
-    if (showBallBorderColorDialog) {
-        ColorPickerDialog(
-            initialColor = ballBorderColor,
-            onDismissRequest = { showBallBorderColorDialog = false },
-            onColorSelected = { selectedColorInt ->
-                viewModel.setBallBorderColor(selectedColorInt)
-                context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-                showBallBorderColorDialog = false
-            }
-        )
-    }
-
-    if (showMenuBorderColorDialog) {
-        ColorPickerDialog(
-            initialColor = menuBorderColor,
-            onDismissRequest = { showMenuBorderColorDialog = false },
-            onColorSelected = { selectedColorInt ->
-                viewModel.setMenuBorderColor(selectedColorInt)
-                showMenuBorderColorDialog = false
-            }
-        )
-    }
-
     if (showThemeSheet) {
         ThemeBottomSheet(
             title = stringResource(R.string.theme_title),
             selectedTheme = selectedTheme,
-            connectorStyleName = menuConnectorStyle,
+            connectorStyleName = uiState.menuConnectorStyle,
             onThemeSelected = { theme ->
                 viewModel.applyTheme(theme)
-                context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
-                context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
+                updateBall()
+                updatePill()
             },
             onDismissRequest = { showThemeSheet = false }
         )
@@ -729,7 +516,7 @@ fun AdvancedSettingsScreen(
             selectedStyleName = uiState.menuStyle,
             onStyleSelected = {
                 viewModel.setMenuStyle(it.name)
-                context.controlQuickBallService(QuickBallService.ACTION_UPDATE_BALL)
+                updateBall()
             },
             onDismissRequest = { showMenuStyleSheet = false }
         )
@@ -738,54 +525,9 @@ fun AdvancedSettingsScreen(
     if (showConnectorStyleSheet) {
         ConnectorStyleBottomSheet(
             title = stringResource(R.string.connector_section_title),
-            selectedStyleName = menuConnectorStyle,
+            selectedStyleName = uiState.menuConnectorStyle,
             onStyleSelected = { viewModel.setMenuConnectorStyle(it.name) },
             onDismissRequest = { showConnectorStyleSheet = false }
-        )
-    }
-
-    if (showMenuConnectorColorDialog) {
-        ColorPickerDialog(
-            initialColor = menuConnectorColor,
-            onDismissRequest = { showMenuConnectorColorDialog = false },
-            onColorSelected = { selectedColorInt ->
-                viewModel.setMenuConnectorColor(selectedColorInt)
-                showMenuConnectorColorDialog = false
-            }
-        )
-    }
-
-    if (showPillColorDialog) {
-        ColorPickerDialog(
-            initialColor = pillColor,
-            onDismissRequest = { showPillColorDialog = false },
-            onColorSelected = { selectedColorInt ->
-                viewModel.setPillColor(selectedColorInt)
-                context.controlQuickBallService(QuickBallService.ACTION_UPDATE_PILL)
-                showPillColorDialog = false
-            }
-        )
-    }
-
-    if (showToastBgColorDialog) {
-        ColorPickerDialog(
-            initialColor = toastBgColor,
-            onDismissRequest = { showToastBgColorDialog = false },
-            onColorSelected = { selectedColorInt ->
-                viewModel.setToastBgColor(selectedColorInt)
-                showToastBgColorDialog = false
-            }
-        )
-    }
-
-    if (showToastFgColorDialog) {
-        ColorPickerDialog(
-            initialColor = toastFgColor,
-            onDismissRequest = { showToastFgColorDialog = false },
-            onColorSelected = { selectedColorInt ->
-                viewModel.setToastFgColor(selectedColorInt)
-                showToastFgColorDialog = false
-            }
         )
     }
 }
@@ -810,12 +552,4 @@ private fun SettingsSubHeader(
             trailing?.invoke()
         }
     }
-}
-
-private fun Context.controlQuickBallService(action: String) {
-    startService(
-        Intent(this, QuickBallService::class.java).apply {
-            this.action = action
-        }
-    )
 }

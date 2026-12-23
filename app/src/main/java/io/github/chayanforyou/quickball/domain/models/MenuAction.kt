@@ -11,6 +11,10 @@ enum class MenuAction(
     @field:DrawableRes val iconRes: Int = 0,
     @field:StringRes val titleRes: Int = 0
 ) {
+    // Gestures only
+    @SerializedName("NONE")
+    NONE(R.drawable.ic_none, R.string.gesture_action_none),
+
     // Quick Ball
     @SerializedName("OPEN_MENU")
     OPEN_MENU(R.drawable.ic_menu_open, R.string.menu_open_quick_ball),
@@ -25,9 +29,9 @@ enum class MenuAction(
 
     // Media & Sound
     @SerializedName("VOLUME_UP")
-    VOLUME_UP(R.drawable.ic_volume_up, R.string.menu_volume_up),
+    VOLUME_UP(R.drawable.ic_volume_plus, R.string.menu_volume_up),
     @SerializedName("VOLUME_DOWN")
-    VOLUME_DOWN(R.drawable.ic_volume_down, R.string.menu_volume_down),
+    VOLUME_DOWN(R.drawable.ic_volume_minus, R.string.menu_volume_down),
     @SerializedName(value = "DND_TOGGLE", alternate = ["SILENT_TOGGLE"])
     DND_TOGGLE(R.drawable.ic_dnd, R.string.menu_dnd),
     @SerializedName("VIBRATE_TOGGLE")
@@ -52,6 +56,10 @@ enum class MenuAction(
     TORCH_TOGGLE(R.drawable.ic_torch, R.string.menu_flashlight),
     @SerializedName("AUTO_ROTATE_TOGGLE")
     AUTO_ROTATE_TOGGLE(R.drawable.ic_screen_rotation, R.string.menu_auto_rotate),
+    @SerializedName("DARK_MODE_TOGGLE")
+    DARK_MODE_TOGGLE(R.drawable.ic_dark_mode, R.string.menu_dark_mode),
+    @SerializedName("EXTRA_DIM_TOGGLE")
+    EXTRA_DIM_TOGGLE(R.drawable.ic_extra_dim, R.string.menu_extra_dim),
 
     // Connectivity
     @SerializedName("WIFI_TOGGLE")
@@ -62,6 +70,12 @@ enum class MenuAction(
     MOBILE_DATA_TOGGLE(R.drawable.ic_mobile_data, R.string.menu_mobile_data),
     @SerializedName("AIRPLANE_MODE_TOGGLE")
     AIRPLANE_MODE_TOGGLE(R.drawable.ic_airplane_mode, R.string.menu_airplane_mode),
+    @SerializedName("LOCATION_TOGGLE")
+    LOCATION_TOGGLE(R.drawable.ic_location, R.string.menu_location),
+    @SerializedName("NFC_TOGGLE")
+    NFC_TOGGLE(R.drawable.ic_nfc, R.string.menu_nfc),
+    @SerializedName("DATA_SAVER_TOGGLE")
+    DATA_SAVER_TOGGLE(R.drawable.ic_data_saver, R.string.menu_data_saver),
 
     // Utilities
     @SerializedName("SCREENSHOT")
@@ -74,6 +88,16 @@ enum class MenuAction(
     QUICK_SETTINGS(R.drawable.ic_quick_settings, R.string.menu_quick_settings),
     @SerializedName("POWER_DIALOG")
     POWER_DIALOG(R.drawable.ic_power_menu, R.string.menu_power_dialog),
+    @SerializedName("RESTART")
+    RESTART(R.drawable.ic_restart, R.string.menu_restart),
+    @SerializedName("BATTERY_SAVER_TOGGLE")
+    BATTERY_SAVER_TOGGLE(R.drawable.ic_battery_saver, R.string.menu_battery_saver),
+
+    // Developer
+    @SerializedName("DEVELOPER_OPTIONS")
+    DEVELOPER_OPTIONS(R.drawable.ic_developer_options, R.string.menu_developer_options),
+    @SerializedName("USB_DEBUGGING")
+    USB_DEBUGGING(R.drawable.ic_usb_debugging, R.string.menu_usb_debugging),
 
     // Apps
     @SerializedName("LAUNCH_APP")
@@ -82,7 +106,6 @@ enum class MenuAction(
     companion object {
         fun fromName(name: String?): MenuAction? {
             if (name == null) return null
-            if (name == "SILENT_TOGGLE") return DND_TOGGLE
             return runCatching { valueOf(name) }.getOrNull()
         }
     }
